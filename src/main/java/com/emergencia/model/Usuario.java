@@ -28,8 +28,8 @@ public class Usuario {
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name="usuarioRol",
-            joinColumns = @JoinColumn(name = "idUsuario", referencedColumnName = "idUser"),
-            inverseJoinColumns = @JoinColumn(name="idRol", referencedColumnName = "idRole")
+            joinColumns = @JoinColumn(name = "idUsuario", referencedColumnName = "idUsuario"),
+            inverseJoinColumns = @JoinColumn(name="idRol", referencedColumnName = "idRol")
     )
     private List<Rol> roles;
 
