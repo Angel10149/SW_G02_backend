@@ -1,4 +1,4 @@
 package com.emergencia.repository;
 
-public class eliminar {
+public interface IUsuarioRepository {
 }
