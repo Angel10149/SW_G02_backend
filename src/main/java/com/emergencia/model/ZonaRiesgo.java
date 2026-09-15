@@ -29,8 +29,8 @@ public class ZonaRiesgo {
 
     @NotNull(message = "El nivel de riesgo es obligatorio")
     @Enumerated(EnumType.STRING)
-    @Column(name = "nivel_riesgo", nullable = false, length = 20)
-    private NivelRiesgo nivelRiesgo;
+    //@Column(name = "nivel_riesgo", nullable = false, length = 20)
+    //private NivelRiesgo nivelRiesgo;
 
     @Column(name = "poblacion_estimada")
     private Integer poblacionEstimada;
