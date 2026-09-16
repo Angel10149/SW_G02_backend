@@ -6,4 +6,3 @@ public enum NivelAlerta {
     NARANJA,
     ROJO
 }
-git add .
