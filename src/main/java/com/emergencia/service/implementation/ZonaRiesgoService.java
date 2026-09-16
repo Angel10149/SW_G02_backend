@@ -1,5 +1,6 @@
 package com.emergencia.service.implementation;
 
+import com.emergencia.model.ZonaRiesgo;
 import com.emergencia.repository.IZonaRiesgoRepository;
 import com.emergencia.service.IZonaRiesgoService;
 import lombok.RequiredArgsConstructor;

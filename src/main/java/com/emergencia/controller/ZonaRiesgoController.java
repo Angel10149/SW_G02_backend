@@ -1,5 +1,6 @@
 package com.emergencia.controller;
 
+import com.emergencia.model.ZonaRiesgo;
 import com.emergencia.service.IZonaRiesgoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
