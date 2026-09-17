@@ -7,6 +7,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Entity
 @Table(name = "zona_riesgo")
 @Data
@@ -17,7 +19,7 @@ public class ZonaRiesgo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_zona")
-    private Long id;
+    private Integer id;
 
     @NotBlank(message = "El nombre es obligatorio")
     @Column(nullable = false, length = 120)
@@ -27,10 +29,12 @@ public class ZonaRiesgo {
     @Column(nullable = false, length = 100)
     private String distrito;
 
-    @NotNull(message = "El nivel de riesgo es obligatorio")
-    @Enumerated(EnumType.STRING)
-    //@Column(name = "nivel_riesgo", nullable = false, length = 20)
-    //private NivelRiesgo nivelRiesgo;
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name="nivelRiesgo",
+            joinColumns = @JoinColumn(name = "id", referencedColumnName = "id"),
+            inverseJoinColumns = @JoinColumn(name="idNivelRiesgo", referencedColumnName = "idNivelRiesgo")
+    )
+    private List<NivelRiesgo> nivelesRiesgo;
 
     @Column(name = "poblacion_estimada")
     private Integer poblacionEstimada;
