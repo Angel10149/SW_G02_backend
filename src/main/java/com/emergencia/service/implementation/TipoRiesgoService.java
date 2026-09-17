@@ -1,10 +1,9 @@
-package com.emergencia.service.impl;
+package com.emergencia.service.implementation;
 
 import com.emergencia.dto.TipoRiesgoDTO;
 import com.emergencia.exception.ResourceNotFoundException;
 import com.emergencia.model.TipoRiesgo;
-import com.emergencia.repository.TipoRiesgoRepository;
-import com.emergencia.service.TipoRiesgoService;
+import com.emergencia.repository.ITipoRiesgoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,9 +14,9 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class TipoRiesgoServiceImpl implements TipoRiesgoService {
+public class TipoRiesgoService implements TipoRiesgoService {
 
-    private final TipoRiesgoRepository tipoRiesgoRepository;
+    private final ITipoRiesgoRepository tipoRiesgoRepository;
 
     @Override
     public List<TipoRiesgoDTO> listarTodos() {
