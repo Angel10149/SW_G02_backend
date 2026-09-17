@@ -1,50 +1,54 @@
 package com.emergencia.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
+@Entity
+@Table(name = "alerta")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@Entity
-@Table(name = "alerta")
 public class Alerta {
 
     @Id
-    @EqualsAndHashCode.Include
-    private Integer idAlerta;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_alerta")
+    private Long id;
 
-    @ManyToOne // FK
-    @JoinColumn(name="id", nullable = false, foreignKey = @ForeignKey( name="FK_ALERTA_ZONARIESGO"))
-    private ZonaRiesgo zonaRiesgo;
+    @NotNull(message = "La zona es obligatoria")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_zona", nullable = false)
+    private ZonaRiesgo zona;
 
-    @ManyToOne // FK
-    @JoinColumn(name="idUsuario", nullable = false, foreignKey = @ForeignKey( name="FK_ALERTA_USUARIO"))
-    private Usuario usuario;
+    @NotNull(message = "El tipo de riesgo es obligatorio")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_tipo_riesgo", nullable = false)
+    private TipoRiesgo tipoRiesgo;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name="nivel",
-            joinColumns = @JoinColumn(name = "idAlerta", referencedColumnName = "idAlerta"),
-            inverseJoinColumns = @JoinColumn(name="idNivel", referencedColumnName = "idNivel")
-    )
-    private List<Nivel> niveles;
+    @NotNull(message = "El emisor es obligatorio")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_usuario_emisor", nullable = false)
+    private Usuario emisor;
 
-    @Column(nullable = false, length = 120)
+    @NotNull(message = "El nivel de alerta es obligatorio")
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private NivelAlerta nivel;
+
+    @NotBlank(message = "La descripcion es obligatoria")
+    @Column(nullable = false, length = 500)
     private String descripcion;
 
-    @Column(nullable = false)
-    private LocalDateTime fechaEmision;
+    @Column(name = "fecha_emision", nullable = false)
+    private LocalDateTime fechaEmision = LocalDateTime.now();
 
-    @Column(nullable = false)
-    private boolean enabled;
-
-
-
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private EstadoAlerta estado = EstadoAlerta.ACTIVA;
 }
