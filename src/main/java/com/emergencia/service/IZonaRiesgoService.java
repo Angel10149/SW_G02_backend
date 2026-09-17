@@ -1,7 +1,5 @@
 package com.emergencia.service;
 
-import com.emergencia.model.ZonaRiesgo;
-
 import java.util.List;
 
 public interface IZonaRiesgoService {
