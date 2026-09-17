@@ -1,7 +1,7 @@
 package com.emergencia.controller;
 
 import com.emergencia.dto.TipoRiesgoDTO;
-import com.emergencia.service.TipoRiesgoService;
+import com.emergencia.service.ITipoRiesgoService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TipoRiesgoController {
 
-    private final TipoRiesgoService tipoRiesgoService;
+    private final ITipoRiesgoService tipoRiesgoService;
 
     @GetMapping
     public ResponseEntity<List<TipoRiesgoDTO>> listar() {
