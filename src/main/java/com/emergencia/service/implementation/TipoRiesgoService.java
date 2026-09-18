@@ -1,55 +1,42 @@
 package com.emergencia.service.implementation;
 
-import com.emergencia.exception.ResourceNotFoundException;
 import com.emergencia.model.TipoRiesgo;
 import com.emergencia.repository.ITipoRiesgoRepository;
 import com.emergencia.service.ITipoRiesgoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class TipoRiesgoService implements ITipoRiesgoService {
 
-    private final ITipoRiesgoRepository tipoRiesgoRepository;
+    private final ITipoRiesgoRepository repo;
 
     @Override
-    public List<TipoRiesgo> listarTodos() {
-        return tipoRiesgoRepository.findAll();
+    public TipoRiesgo save(TipoRiesgo tipoRiesgo) throws Exception {
+        return repo.save(tipoRiesgo);
     }
 
     @Override
-    public TipoRiesgo obtenerPorId(Long id) {
-        return buscarPorIdOrThrow(id);
+    public TipoRiesgo update(Long id, TipoRiesgo tipoRiesgo) throws Exception {
+        // TODO: validar el ID
+        return repo.save(tipoRiesgo);
     }
 
     @Override
-    @Transactional
-    public TipoRiesgo crear(TipoRiesgo tipoRiesgo) {
-        return tipoRiesgoRepository.save(tipoRiesgo);
+    public List<TipoRiesgo> findAll() throws Exception {
+        return repo.findAll();
     }
 
     @Override
-    @Transactional
-    public TipoRiesgo actualizar(Long id, TipoRiesgo tipoRiesgo) {
-        TipoRiesgo t = buscarPorIdOrThrow(id);
-        t.setNombre(tipoRiesgo.getNombre());
-        t.setDescripcion(tipoRiesgo.getDescripcion());
-        return tipoRiesgoRepository.save(t);
+    public TipoRiesgo findById(Long id) throws Exception {
+        return repo.findById(id).orElse(new TipoRiesgo());
     }
 
     @Override
-    @Transactional
-    public void eliminar(Long id) {
-        tipoRiesgoRepository.delete(buscarPorIdOrThrow(id));
-    }
-
-    private TipoRiesgo buscarPorIdOrThrow(Long id) {
-        return tipoRiesgoRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Tipo de riesgo no encontrado con id: " + id));
+    public void delete(Long id) throws Exception {
+        repo.deleteById(id);
     }
 }
