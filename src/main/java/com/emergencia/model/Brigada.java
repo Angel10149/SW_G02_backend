@@ -23,10 +23,9 @@ public class Brigada {
     @Column(nullable = false, length = 100)
     private String nombre;
 
-    @NotNull(message = "El tipo de brigada es obligatorio")
-    @Enumerated(EnumType.STRING)
+    @NotBlank(message = "El tipo de brigada es obligatorio")
     @Column(nullable = false, length = 20)
-    private TipoBrigada tipo;
+    private String tipo;
 
     @NotNull(message = "La zona es obligatoria")
     @ManyToOne(fetch = FetchType.LAZY)
