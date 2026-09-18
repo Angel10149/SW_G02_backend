@@ -1,12 +1,12 @@
 package com.emergencia.service;
 
-import com.emergencia.dto.TipoRiesgoDTO;
+import com.emergencia.model.TipoRiesgo;
 import java.util.List;
 
 public interface ITipoRiesgoService {
-    List<TipoRiesgoDTO> listarTodos();
-    TipoRiesgoDTO obtenerPorId(Long id);
-    TipoRiesgoDTO crear(TipoRiesgoDTO dto);
-    TipoRiesgoDTO actualizar(Long id, TipoRiesgoDTO dto);
+    List<TipoRiesgo> listarTodos();
+    TipoRiesgo obtenerPorId(Long id);
+    TipoRiesgo crear(TipoRiesgo tipoRiesgo);
+    TipoRiesgo actualizar(Long id, TipoRiesgo tipoRiesgo);
     void eliminar(Long id);
 }

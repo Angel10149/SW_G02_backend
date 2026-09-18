@@ -1,6 +1,6 @@
 package com.emergencia.controller;
 
-import com.emergencia.dto.TipoRiesgoDTO;
+import com.emergencia.model.TipoRiesgo;
 import com.emergencia.service.ITipoRiesgoService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -21,25 +21,25 @@ public class TipoRiesgoController {
     private final ITipoRiesgoService tipoRiesgoService;
 
     @GetMapping
-    public ResponseEntity<List<TipoRiesgoDTO>> listar() {
+    public ResponseEntity<List<TipoRiesgo>> listar() {
         return ResponseEntity.ok(tipoRiesgoService.listarTodos());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TipoRiesgoDTO> obtener(@PathVariable Long id) {
+    public ResponseEntity<TipoRiesgo> obtener(@PathVariable Long id) {
         return ResponseEntity.ok(tipoRiesgoService.obtenerPorId(id));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
-    public ResponseEntity<TipoRiesgoDTO> crear(@Valid @RequestBody TipoRiesgoDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(tipoRiesgoService.crear(dto));
+    public ResponseEntity<TipoRiesgo> crear(@Valid @RequestBody TipoRiesgo tipoRiesgo) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(tipoRiesgoService.crear(tipoRiesgo));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
-    public ResponseEntity<TipoRiesgoDTO> actualizar(@PathVariable Long id, @Valid @RequestBody TipoRiesgoDTO dto) {
-        return ResponseEntity.ok(tipoRiesgoService.actualizar(id, dto));
+    public ResponseEntity<TipoRiesgo> actualizar(@PathVariable Long id, @Valid @RequestBody TipoRiesgo tipoRiesgo) {
+        return ResponseEntity.ok(tipoRiesgoService.actualizar(id, tipoRiesgo));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
