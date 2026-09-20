@@ -40,8 +40,5 @@ public class Usuario {
     private String apellido;
 
     @Column(nullable = false)
-    private boolean enabled;
-
-
-
+    private Boolean enabled;
 }
