@@ -35,5 +35,6 @@ public class ZonaRiesgo {
 
     private Double latitud;
     private Double longitud;
+
 }
 
