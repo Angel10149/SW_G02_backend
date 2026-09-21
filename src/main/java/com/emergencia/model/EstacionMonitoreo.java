@@ -33,7 +33,7 @@ public class EstacionMonitoreo {
     )
     private List<Tipo> tipos;
 
-    @ManyToOne // FK
+    @ManyToOne //fk
     @JoinColumn(name="idZona", nullable = false, foreignKey = @ForeignKey( name="FK_ESTACION_MONITOREO_ZONARIESGO"))
     private ZonaRiesgo zonaRiesgo;
 }
