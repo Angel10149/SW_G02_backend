@@ -1,5 +1,5 @@
 package com.emergencia.model;
-
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -22,7 +22,7 @@ public class Alerta {
     private Integer idAlerta;
 
     @ManyToOne // FK
-    @JoinColumn(name="id", nullable = false, foreignKey = @ForeignKey( name="FK_ALERTA_ZONARIESGO"))
+    @JoinColumn(name="idZona", nullable = false, foreignKey = @ForeignKey( name="FK_ALERTA_ZONARIESGO"))
     private ZonaRiesgo zonaRiesgo;
 
     @ManyToOne // FK
@@ -34,7 +34,7 @@ public class Alerta {
     private Usuario usuario;
 
     @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name="nivel",
+    @JoinTable(name="nivelAlerta",
             joinColumns = @JoinColumn(name = "idAlerta", referencedColumnName = "idAlerta"),
             inverseJoinColumns = @JoinColumn(name="idNivel", referencedColumnName = "idNivel")
     )
@@ -43,12 +43,10 @@ public class Alerta {
     @Column(nullable = false, length = 120)
     private String descripcion;
 
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     @Column(nullable = false)
     private LocalDateTime fechaEmision;
 
     @Column(nullable = false)
     private boolean enabled;
-
-
-
 }
