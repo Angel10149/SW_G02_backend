@@ -1,0 +1,32 @@
+package com.emergencia.model;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@Entity
+@Table(name = "recursoAyuda")
+public class RecursoAyuda {
+
+    @Id
+    @EqualsAndHashCode.Include
+    private Integer idRecursoAyuda;
+
+    @ManyToOne // FK
+    @JoinColumn(name="idPuntoAyuda", nullable = false, foreignKey = @ForeignKey( name="FK_RECURSO_AYUDA_PUNTOAYUDA"))
+    private PuntoAyuda puntoAyuda;
+
+    @Column(nullable = false, length = 100)
+    private String nombre;
+
+    @Column(nullable = false)
+    private int cantidad;
+
+    @Column(nullable = false,length = 20)
+    private String unidadMedida;
+}
