@@ -4,15 +4,8 @@
 //
 
 package com.emergencia.model;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.EqualsAndHashCode;
-import lombok.Generated;
-
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -26,11 +19,11 @@ public class EstacionMonitoreo {
 
     @Column(nullable = false, length = 120)
     private String nombre;
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name="TipoEstacionMonitoreo",
-            joinColumns = @JoinColumn(name = "idEstacionMonitoreo", referencedColumnName = "idEstacionMonitoreo"),
-            inverseJoinColumns = @JoinColumn(name="idTipo", referencedColumnName = "idTipo")
-    )
+
+    @ManyToOne // FK
+    @JoinColumn(name="idTipo", nullable = false, foreignKey = @ForeignKey( name="FK_TIPO_RIESGO"))
+    private TipoRiesgo tipoRiesgo;
+
     private List<Tipo> tipos;
 
     @ManyToOne //fk

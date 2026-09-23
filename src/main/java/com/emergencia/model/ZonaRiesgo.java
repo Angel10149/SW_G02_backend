@@ -24,11 +24,10 @@ public class ZonaRiesgo {
     @Column(nullable = false, length = 100)
     private String distrito;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name="nivelZonaRiesgo",
-            joinColumns = @JoinColumn(name = "idZona", referencedColumnName = "idZona"),
-            inverseJoinColumns = @JoinColumn(name="idNivelRiesgo", referencedColumnName = "idNivelRiesgo")
-    )
+    @ManyToOne // FK
+    @JoinColumn(name="idNivelRiesgo", nullable = false, foreignKey = @ForeignKey( name="FK_ZONA_RIESGO_NIVEL_RIESGO"))
+    private NivelRiesgo nivelRiesgo;
+
     private List<NivelRiesgo> nivelesRiesgo;
 
     private Integer poblacionEstimada;
