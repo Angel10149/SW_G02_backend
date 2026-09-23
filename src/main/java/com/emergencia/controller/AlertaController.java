@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/v1/usuario")
+@RequestMapping("/v1/Alerta")
 @RequiredArgsConstructor
 public class AlertaController {
     private final IAlertaService service;

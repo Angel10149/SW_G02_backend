@@ -1,8 +1,6 @@
 package com.emergencia.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -19,16 +17,13 @@ public class Brigada {
     @Column(name = "id_brigada")
     private Long id;
 
-    @NotBlank(message = "El nombre es obligatorio")
     @Column(nullable = false, length = 100)
     private String nombre;
 
-    @NotBlank(message = "El tipo de brigada es obligatorio")
     @Column(nullable = false, length = 20)
     private String tipo;
 
-    @NotNull(message = "La zona es obligatoria")
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_zona", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "idZona", nullable = false)
     private ZonaRiesgo zona;
 }

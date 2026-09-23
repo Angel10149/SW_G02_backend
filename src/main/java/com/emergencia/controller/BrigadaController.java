@@ -2,7 +2,6 @@ package com.emergencia.controller;
 
 import com.emergencia.model.Brigada;
 import com.emergencia.service.IBrigadaService;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -10,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@Tag(name = "Brigadas", description = "Equipos de respuesta y voluntariado")
 @RestController
 @RequestMapping("/api/brigadas")
 @RequiredArgsConstructor
