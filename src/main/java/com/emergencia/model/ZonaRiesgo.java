@@ -20,15 +20,12 @@ public class ZonaRiesgo {
 
     @Column(nullable = false, length = 120)
     private String nombre;
-
     @Column(nullable = false, length = 100)
     private String distrito;
 
     @ManyToOne // FK
     @JoinColumn(name="idNivelRiesgo", nullable = false, foreignKey = @ForeignKey( name="FK_ZONA_RIESGO_NIVEL_RIESGO"))
     private NivelRiesgo nivelRiesgo;
-
-    private List<NivelRiesgo> nivelesRiesgo;
 
     private Integer poblacionEstimada;
 
