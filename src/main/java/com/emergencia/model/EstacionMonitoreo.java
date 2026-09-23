@@ -21,10 +21,9 @@ public class EstacionMonitoreo {
     private String nombre;
 
     @ManyToOne // FK
-    @JoinColumn(name="idTipo", nullable = false, foreignKey = @ForeignKey( name="FK_TIPO_RIESGO"))
-    private TipoRiesgo tipoRiesgo;
+    @JoinColumn(name="idTipo", nullable = false, foreignKey = @ForeignKey( name="FK_TIPO"))
+    private Tipo tipo;
 
-    private List<Tipo> tipos;
 
     @ManyToOne //fk
     @JoinColumn(name="idZona", nullable = false, foreignKey = @ForeignKey( name="FK_ESTACION_MONITOREO_ZONARIESGO"))
