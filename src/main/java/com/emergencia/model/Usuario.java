@@ -26,12 +26,9 @@ public class Usuario {
     @Column(nullable = false, length = 120)
     private String password;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name="usuarioRol",
-            joinColumns = @JoinColumn(name = "idUsuario", referencedColumnName = "idUsuario"),
-            inverseJoinColumns = @JoinColumn(name="idRol", referencedColumnName = "idRol")
-    )
-    private List<Rol> roles;
+    @ManyToOne // FK
+    @JoinColumn(name="idRol", nullable = false, foreignKey = @ForeignKey( name="FK_USUARIO_ROL"))
+    private Rol rol;
 
     @Column(nullable = false, length = 60)
     private String nombre;
