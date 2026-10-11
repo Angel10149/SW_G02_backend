@@ -20,9 +20,9 @@ public class LecturaMonitoreo {
     @EqualsAndHashCode.Include
     private Integer idEstacion;
 
-    /*@ManyToOne // FK
-    @JoinColumn(name="id_estacion", nullable = false, foreignKey = @ForeignKey( name="FK_ESTACION_MONITOREO"))
-    private EstacionMonitoreo estacionMonitoreo;*/
+    @ManyToOne // FK
+    @JoinColumn(name="idEstacionMonitoreo", nullable = false, foreignKey = @ForeignKey( name="FK_ESTACION_MONITOREO"))
+    private EstacionMonitoreo estacionMonitoreo;
 
     @Column(nullable = false)
     private double valor;

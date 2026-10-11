@@ -36,7 +36,7 @@ public class PuntoAyuda {
     @Column(nullable = false)
     private Integer capacidad;
 
-    /*@ManyToOne // FK
-    @JoinColumn(name="id_zona", nullable = false, foreignKey = @ForeignKey( name="FK_ZONA_RIESGO"))
-    private ZonaRiesgo zonaRiesgo;*/
+    @ManyToOne // FK
+    @JoinColumn(name="idZona", nullable = false, foreignKey = @ForeignKey( name="FK_ZONA_RIESGO"))
+    private ZonaRiesgo zonaRiesgo;
 }
