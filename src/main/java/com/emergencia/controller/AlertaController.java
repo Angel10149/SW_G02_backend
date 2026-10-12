@@ -28,14 +28,14 @@ public class AlertaController {
     }
 
     @PostMapping
-    private ResponseEntity<Alerta> save(@RequestBody Alerta usuario) throws Exception{
-        Alerta obj = service.save(usuario);
+    private ResponseEntity<Alerta> save(@RequestBody Alerta alerta) throws Exception{
+        Alerta obj = service.save(alerta);
         return new ResponseEntity<>(obj, HttpStatus.CREATED); // 201
     }
 
     @PutMapping("/{id}")
-    private ResponseEntity<Alerta> update(@PathVariable Integer id, @RequestBody Alerta usuario) throws Exception{
-        Alerta obj = service.update(id, usuario);
+    private ResponseEntity<Alerta> update(@PathVariable Integer id, @RequestBody Alerta alerta) throws Exception{
+        Alerta obj = service.update(id, alerta);
         return ResponseEntity.ok(obj);
     }
 
