@@ -6,12 +6,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/v1/puntoAyuda")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "http://localhost:4200")
 public class PuntoAyudaController {
     private final IPuntoAyudaService service;
 
