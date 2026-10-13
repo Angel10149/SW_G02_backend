@@ -10,35 +10,38 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/brigadas")
+@RequestMapping("/v1/brigada")
 @RequiredArgsConstructor
 public class BrigadaController {
-
-    private final IBrigadaService brigadaService;
+    private final IBrigadaService service;
 
     @GetMapping
-    public ResponseEntity<List<Brigada>> listar() throws Exception {
-        return ResponseEntity.ok(brigadaService.findAll());
+    private ResponseEntity<List<Brigada>> findAll() throws Exception {
+        List<Brigada> list = service.findAll();
+        return ResponseEntity.ok(list); // 200
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Brigada> obtener(@PathVariable Long id) throws Exception {
-        return ResponseEntity.ok(brigadaService.findById(id));
+    private ResponseEntity<Brigada> findById(@PathVariable Long id) throws Exception {
+        Brigada obj = service.findById(id);
+        return ResponseEntity.ok(obj); // 200
     }
 
     @PostMapping
-    public ResponseEntity<Brigada> crear(@RequestBody Brigada brigada) throws Exception {
-        return ResponseEntity.status(HttpStatus.CREATED).body(brigadaService.save(brigada));
+    private ResponseEntity<Brigada> save(@RequestBody Brigada brigada) throws Exception {
+        Brigada obj = service.save(brigada);
+        return new ResponseEntity<>(obj, HttpStatus.CREATED); // 201
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Brigada> actualizar(@PathVariable Long id, @RequestBody Brigada brigada) throws Exception {
-        return ResponseEntity.ok(brigadaService.update(id, brigada));
+    private ResponseEntity<Brigada> update(@PathVariable Long id, @RequestBody Brigada brigada) throws Exception {
+        Brigada obj = service.update(id, brigada);
+        return ResponseEntity.ok(obj);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) throws Exception {
-        brigadaService.delete(id);
-        return ResponseEntity.noContent().build();
+    private ResponseEntity<Void> delete(@PathVariable Long id) throws Exception {
+        service.delete(id);
+        return ResponseEntity.noContent().build(); // 204
     }
 }
