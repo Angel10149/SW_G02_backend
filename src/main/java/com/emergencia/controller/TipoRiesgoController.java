@@ -9,37 +9,40 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-
 @RestController
-@RequestMapping("/api/tiposRiesgo")
+@RequestMapping("/v1/tipoRiesgo")
 @RequiredArgsConstructor
 public class TipoRiesgoController {
 
-    private final ITipoRiesgoService tipoRiesgoService;
+    private final ITipoRiesgoService service;
 
     @GetMapping
-    public ResponseEntity<List<TipoRiesgo>> listar() throws Exception {
-        return ResponseEntity.ok(tipoRiesgoService.findAll());
+    private ResponseEntity<List<TipoRiesgo>> findAll() throws Exception {
+        List<TipoRiesgo> list = service.findAll();
+        return ResponseEntity.ok(list); // 200
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TipoRiesgo> obtener(@PathVariable Long id) throws Exception {
-        return ResponseEntity.ok(tipoRiesgoService.findById(id));
+    private ResponseEntity<TipoRiesgo> findById(@PathVariable Integer id) throws Exception {
+        TipoRiesgo obj = service.findById(id);
+        return ResponseEntity.ok(obj); // 200
     }
 
     @PostMapping
-    public ResponseEntity<TipoRiesgo> crear(@RequestBody TipoRiesgo tipoRiesgo) throws Exception {
-        return ResponseEntity.status(HttpStatus.CREATED).body(tipoRiesgoService.save(tipoRiesgo));
+    private ResponseEntity<TipoRiesgo> save(@RequestBody TipoRiesgo tipoRiesgo) throws Exception {
+        TipoRiesgo obj = service.save(tipoRiesgo);
+        return new ResponseEntity<>(obj, HttpStatus.CREATED); // 201
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TipoRiesgo> actualizar(@PathVariable Long id, @RequestBody TipoRiesgo tipoRiesgo) throws Exception {
-        return ResponseEntity.ok(tipoRiesgoService.update(id, tipoRiesgo));
+    private ResponseEntity<TipoRiesgo> update(@PathVariable Integer id, @RequestBody TipoRiesgo tipoRiesgo) throws Exception {
+        TipoRiesgo obj = service.update(id, tipoRiesgo);
+        return ResponseEntity.ok(obj);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) throws Exception {
-        tipoRiesgoService.delete(id);
-        return ResponseEntity.noContent().build();
+    private ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
+        service.delete(id);
+        return ResponseEntity.noContent().build(); // 204
     }
 }
