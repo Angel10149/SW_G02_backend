@@ -1,13 +1,7 @@
 package com.emergencia.config;
 
-import com.emergencia.dto.BrigadaDTO;
-import com.emergencia.dto.ReporteIncidenteDTO;
-import com.emergencia.dto.UsuarioDTO;
-import com.emergencia.dto.VoluntarioDTO;
-import com.emergencia.model.Brigada;
-import com.emergencia.model.ReporteIncidente;
-import com.emergencia.model.Usuario;
-import com.emergencia.model.Voluntario;
+import com.emergencia.dto.*;
+import com.emergencia.model.*;
 import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -90,6 +84,16 @@ public class MapperConfig {
                 .addMapping(ReporteIncidente::getDescripcion, ReporteIncidenteDTO::setDescripcion)
                 .addMapping(ReporteIncidente::getFecha, ReporteIncidenteDTO::setFecha)
                 .addMapping(ReporteIncidente::getEstado, ReporteIncidenteDTO::setEstado);
+
+        // ESCRITURA POST PUT - TipoRiesgo
+        mapper.createTypeMap(TipoRiesgoDTO.class, TipoRiesgo.class)
+                .addMapping(TipoRiesgoDTO::getNombre, TipoRiesgo::setNombre)
+                .addMapping(TipoRiesgoDTO::getDescripcion, TipoRiesgo::setDescripcion);
+
+        // LECTURA GET - TipoRiesgo
+        mapper.createTypeMap(TipoRiesgo.class, TipoRiesgoDTO.class)
+                .addMapping(TipoRiesgo::getNombre, TipoRiesgoDTO::setNombre)
+                .addMapping(TipoRiesgo::getDescripcion, TipoRiesgoDTO::setDescripcion);
         return mapper;
     }
 }
