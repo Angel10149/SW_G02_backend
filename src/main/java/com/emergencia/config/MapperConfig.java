@@ -1,9 +1,11 @@
 package com.emergencia.config;
 
 import com.emergencia.dto.BrigadaDTO;
+import com.emergencia.dto.ReporteIncidenteDTO;
 import com.emergencia.dto.UsuarioDTO;
 import com.emergencia.dto.VoluntarioDTO;
 import com.emergencia.model.Brigada;
+import com.emergencia.model.ReporteIncidente;
 import com.emergencia.model.Usuario;
 import com.emergencia.model.Voluntario;
 import org.modelmapper.ModelMapper;
@@ -66,6 +68,28 @@ public class MapperConfig {
                 .addMapping(Voluntario::getDocumento, VoluntarioDTO::setDocumento)
                 .addMapping(Voluntario::getTelefono, VoluntarioDTO::setTelefono)
                 .addMapping(Voluntario::getBrigada, VoluntarioDTO::setBrigada);
+
+        // ESCRITURA POST PUT - ReporteIncidente
+        mapper.createTypeMap(ReporteIncidenteDTO.class, ReporteIncidente.class)
+                .addMapping(ReporteIncidenteDTO::getZona, ReporteIncidente::setZona)
+                .addMapping(ReporteIncidenteDTO::getNombreCiudadano, ReporteIncidente::setNombreCiudadano)
+                .addMapping(ReporteIncidenteDTO::getApellidoCiudadano, ReporteIncidente::setApellidoCiudadano)
+                .addMapping(ReporteIncidenteDTO::getDocumentoCiudadano, ReporteIncidente::setDocumentoCiudadano)
+                .addMapping(ReporteIncidenteDTO::getTelefonoCiudadano, ReporteIncidente::setTelefonoCiudadano)
+                .addMapping(ReporteIncidenteDTO::getDescripcion, ReporteIncidente::setDescripcion)
+                .addMapping(ReporteIncidenteDTO::getFecha, ReporteIncidente::setFecha)
+                .addMapping(ReporteIncidenteDTO::getEstado, ReporteIncidente::setEstado);
+
+        // LECTURA GET - ReporteIncidente
+        mapper.createTypeMap(ReporteIncidente.class, ReporteIncidenteDTO.class)
+                .addMapping(ReporteIncidente::getZona, ReporteIncidenteDTO::setZona)
+                .addMapping(ReporteIncidente::getNombreCiudadano, ReporteIncidenteDTO::setNombreCiudadano)
+                .addMapping(ReporteIncidente::getApellidoCiudadano, ReporteIncidenteDTO::setApellidoCiudadano)
+                .addMapping(ReporteIncidente::getDocumentoCiudadano, ReporteIncidenteDTO::setDocumentoCiudadano)
+                .addMapping(ReporteIncidente::getTelefonoCiudadano, ReporteIncidenteDTO::setTelefonoCiudadano)
+                .addMapping(ReporteIncidente::getDescripcion, ReporteIncidenteDTO::setDescripcion)
+                .addMapping(ReporteIncidente::getFecha, ReporteIncidenteDTO::setFecha)
+                .addMapping(ReporteIncidente::getEstado, ReporteIncidenteDTO::setEstado);
         return mapper;
     }
 }
