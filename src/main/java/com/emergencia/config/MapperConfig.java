@@ -1,7 +1,11 @@
 package com.emergencia.config;
 
+import com.emergencia.dto.BrigadaDTO;
 import com.emergencia.dto.UsuarioDTO;
+import com.emergencia.dto.VoluntarioDTO;
+import com.emergencia.model.Brigada;
 import com.emergencia.model.Usuario;
+import com.emergencia.model.Voluntario;
 import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -35,6 +39,33 @@ public class MapperConfig {
                 .addMapping(Usuario::getApellido, UsuarioDTO::setApellido)
                 .addMapping(Usuario::getEnabled, UsuarioDTO::setEnabled);
 
+        // ESCRITURA POST PUT - Brigada
+        mapper.createTypeMap(BrigadaDTO.class, Brigada.class)
+                .addMapping(BrigadaDTO::getNombre, Brigada::setNombre)
+                .addMapping(BrigadaDTO::getTipo, Brigada::setTipo)
+                .addMapping(BrigadaDTO::getZona, Brigada::setZona);
+
+        // LECTURA GET - Brigada
+        mapper.createTypeMap(Brigada.class, BrigadaDTO.class)
+                .addMapping(Brigada::getNombre, BrigadaDTO::setNombre)
+                .addMapping(Brigada::getTipo, BrigadaDTO::setTipo)
+                .addMapping(Brigada::getZona, BrigadaDTO::setZona);
+
+        // ESCRITURA POST PUT - Voluntario
+        mapper.createTypeMap(VoluntarioDTO.class, Voluntario.class)
+                .addMapping(VoluntarioDTO::getNombre, Voluntario::setNombre)
+                .addMapping(VoluntarioDTO::getApellido, Voluntario::setApellido)
+                .addMapping(VoluntarioDTO::getDocumento, Voluntario::setDocumento)
+                .addMapping(VoluntarioDTO::getTelefono, Voluntario::setTelefono)
+                .addMapping(VoluntarioDTO::getBrigada, Voluntario::setBrigada);
+
+        // LECTURA GET - Voluntario
+        mapper.createTypeMap(Voluntario.class, VoluntarioDTO.class)
+                .addMapping(Voluntario::getNombre, VoluntarioDTO::setNombre)
+                .addMapping(Voluntario::getApellido, VoluntarioDTO::setApellido)
+                .addMapping(Voluntario::getDocumento, VoluntarioDTO::setDocumento)
+                .addMapping(Voluntario::getTelefono, VoluntarioDTO::setTelefono)
+                .addMapping(Voluntario::getBrigada, VoluntarioDTO::setBrigada);
         return mapper;
     }
 }
