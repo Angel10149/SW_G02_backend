@@ -1,12 +1,16 @@
 package com.emergencia.controller;
 
+import com.emergencia.dto.ReporteIncidenteDTO;
 import com.emergencia.model.ReporteIncidente;
 import com.emergencia.service.IReporteIncidenteService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -15,33 +19,47 @@ import java.util.List;
 public class ReporteIncidenteController {
     private final IReporteIncidenteService service;
 
+    @Qualifier("defaultMapper")
+    private final ModelMapper modelMapper;
+
     @GetMapping
-    private ResponseEntity<List<ReporteIncidente>> findAll() throws Exception {
-        List<ReporteIncidente> list = service.findAll();
-        return ResponseEntity.ok(list); // 200
+    private ResponseEntity<List<ReporteIncidenteDTO>> findAll() throws Exception {
+        List<ReporteIncidenteDTO> list = service.findAll().stream().map(this::convertToDTO).toList();
+        return ResponseEntity.ok(list);
     }
 
     @GetMapping("/{id}")
-    private ResponseEntity<ReporteIncidente> findById(@PathVariable Integer id) throws Exception {
+    private ResponseEntity<ReporteIncidenteDTO> findById(@PathVariable Integer id) throws Exception {
         ReporteIncidente obj = service.findById(id);
-        return ResponseEntity.ok(obj); // 200
+        return ResponseEntity.ok(convertToDTO(obj));
     }
 
     @PostMapping
-    private ResponseEntity<ReporteIncidente> save(@RequestBody ReporteIncidente reporteIncidente) throws Exception {
-        ReporteIncidente obj = service.save(reporteIncidente);
-        return new ResponseEntity<>(obj, HttpStatus.CREATED); // 201
+    private ResponseEntity<Void> save(@RequestBody ReporteIncidenteDTO dto) throws Exception {
+        ReporteIncidente obj = service.save(convertToEntity(dto));
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
+                .buildAndExpand(obj.getId())
+                .toUri();
+        return ResponseEntity.created(location).build();
     }
 
     @PutMapping("/{id}")
-    private ResponseEntity<ReporteIncidente> update(@PathVariable Integer id, @RequestBody ReporteIncidente reporteIncidente) throws Exception {
-        ReporteIncidente obj = service.update(id, reporteIncidente);
-        return ResponseEntity.ok(obj);
+    private ResponseEntity<ReporteIncidenteDTO> update(@PathVariable Integer id, @RequestBody ReporteIncidenteDTO dto) throws Exception {
+        ReporteIncidente obj = service.update(id, convertToEntity(dto));
+        return ResponseEntity.ok(convertToDTO(obj));
     }
 
     @DeleteMapping("/{id}")
     private ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
         service.delete(id);
-        return ResponseEntity.noContent().build(); // 204
+        return ResponseEntity.noContent().build();
+    }
+
+    private ReporteIncidente convertToEntity(ReporteIncidenteDTO dto) throws Exception {
+        return modelMapper.map(dto, ReporteIncidente.class);
+    }
+
+    private ReporteIncidenteDTO convertToDTO(ReporteIncidente obj) {
+        return modelMapper.map(obj, ReporteIncidenteDTO.class);
     }
 }
