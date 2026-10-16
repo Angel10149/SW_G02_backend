@@ -14,7 +14,7 @@ public class MapperConfig {
     }
 
     @Bean
-    public ModelMapper examMapper(){
+    public ModelMapper UsuarioMapper(){
         ModelMapper mapper = new ModelMapper();
 
         // ESCRITURA POST PUT
@@ -34,6 +34,11 @@ public class MapperConfig {
                 .addMapping(Usuario::getNombre, UsuarioDTO::setNombre)
                 .addMapping(Usuario::getApellido, UsuarioDTO::setApellido)
                 .addMapping(Usuario::getEnabled, UsuarioDTO::setEnabled);
+        return mapper;
+    }
+    @Bean
+    public ModelMapper BrigadaMapper(){
+        ModelMapper mapper = new ModelMapper();
 
         // ESCRITURA POST PUT - Brigada
         mapper.createTypeMap(BrigadaDTO.class, Brigada.class)
@@ -46,6 +51,11 @@ public class MapperConfig {
                 .addMapping(Brigada::getNombre, BrigadaDTO::setNombre)
                 .addMapping(Brigada::getTipo, BrigadaDTO::setTipo)
                 .addMapping(Brigada::getZona, BrigadaDTO::setZona);
+        return mapper;
+    }
+    @Bean
+    public ModelMapper VoluntarioMapper(){
+        ModelMapper mapper = new ModelMapper();
 
         // ESCRITURA POST PUT - Voluntario
         mapper.createTypeMap(VoluntarioDTO.class, Voluntario.class)
@@ -62,6 +72,12 @@ public class MapperConfig {
                 .addMapping(Voluntario::getDocumento, VoluntarioDTO::setDocumento)
                 .addMapping(Voluntario::getTelefono, VoluntarioDTO::setTelefono)
                 .addMapping(Voluntario::getBrigada, VoluntarioDTO::setBrigada);
+
+        return mapper;
+    }
+    @Bean
+    public ModelMapper ReporteIncidenteMapper(){
+        ModelMapper mapper = new ModelMapper();
 
         // ESCRITURA POST PUT - ReporteIncidente
         mapper.createTypeMap(ReporteIncidenteDTO.class, ReporteIncidente.class)
@@ -84,6 +100,12 @@ public class MapperConfig {
                 .addMapping(ReporteIncidente::getDescripcion, ReporteIncidenteDTO::setDescripcion)
                 .addMapping(ReporteIncidente::getFecha, ReporteIncidenteDTO::setFecha)
                 .addMapping(ReporteIncidente::getEstado, ReporteIncidenteDTO::setEstado);
+
+        return mapper;
+    }
+    @Bean
+    public ModelMapper TipoRiesgoMapper(){
+        ModelMapper mapper = new ModelMapper();
 
         // ESCRITURA POST PUT - TipoRiesgo
         mapper.createTypeMap(TipoRiesgoDTO.class, TipoRiesgo.class)
