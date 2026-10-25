@@ -19,13 +19,13 @@ public class DataInitializer {
     @Bean
     public CommandLineRunner initData() {
         return args -> {
-            createRole(1, "ADMINISTRADOR", "Administrador",
+            createRole("ADMINISTRADOR", "Administrador",
                     "Gestiona usuarios, roles, permisos y la configuración general del sistema.");
-            createRole(2, "OPERADOR_DEFENSA_CIVIL", "Operador de Defensa Civil",
+            createRole("OPERADOR_DEFENSA_CIVIL", "Operador de Defensa Civil",
                     "Revisa reportes, valida emergencias, gestiona alertas oficiales y coordina la atención de incidentes.");
-            createRole(3, "BRIGADISTA", "Brigadista",
+            createRole("BRIGADISTA", "Brigadista",
                     "Atiende emergencias asignadas, registra acciones realizadas y actualiza el estado de las intervenciones.");
-            createRole(4, "CIUDADANO", "Ciudadano",
+            createRole("CIUDADANO", "Ciudadano",
                     "Registra reportes de riesgos o emergencias y consulta alertas e información preventiva.");
 
             createTipoPuntoAyuda("ALBERGUE_TEMPORAL", "Albergue temporal",
@@ -39,9 +39,9 @@ public class DataInitializer {
         };
     }
 
-    private void createRole(Integer idRol, String codigo, String nombre, String descripcion) {
+    private void createRole(String codigo, String nombre, String descripcion) {
         if (rolRepository.findByCodigo(codigo).isEmpty()) {
-            rolRepository.save(new Rol(idRol, codigo, nombre, descripcion));
+            rolRepository.save(new Rol(null, codigo, nombre, descripcion));
         }
     }
 

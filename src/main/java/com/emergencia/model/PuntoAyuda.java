@@ -24,12 +24,9 @@ public class PuntoAyuda {
     @Column(nullable = false, length = 120)
     private String nombre;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name="tipoPuntoAyuda",
-            joinColumns = @JoinColumn(name = "idPuntoAyuda", referencedColumnName = "idPuntoAyuda"),
-            inverseJoinColumns = @JoinColumn(name="idTipoPuntoAyuda", referencedColumnName = "idTipoPuntoAyuda")
-    )
-    private List<TipoPuntoAyuda> tipoPuntoAyudas;
+    @ManyToOne // FK
+    @JoinColumn(name="idTipoPuntoAyuda", nullable = false, foreignKey = @ForeignKey( name="FK_PUNTO_AYUDA_TIPO_PUNTO_AYUDA"))
+    private TipoPuntoAyuda tipoPuntoAyuda;
 
     @Column(nullable = false, length = 200)
     private String direccion;
