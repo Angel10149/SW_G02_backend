@@ -25,6 +25,9 @@ public class TipoPuntoAyuda {
     @EqualsAndHashCode.Include
     private Integer idTipoPuntoAyuda;
 
+    @Column(nullable = false, unique = true, length = 50)
+    private String codigo;
+
     @Column(nullable = false, length = 50)
     private String nombre;
 
