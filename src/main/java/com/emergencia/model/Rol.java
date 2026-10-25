@@ -22,6 +22,9 @@ public class Rol   {
     @EqualsAndHashCode.Include
     private Integer idRol;
 
+    @Column(nullable = false, unique = true, length = 50)
+    private String codigo;
+
     @Column(nullable = false, length = 50)
     private String nombre;
 

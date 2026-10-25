@@ -17,6 +17,7 @@ import java.util.List;
 public class PuntoAyuda {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
     private Integer idPuntoAyuda;
 
