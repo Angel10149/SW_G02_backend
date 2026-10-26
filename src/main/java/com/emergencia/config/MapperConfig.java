@@ -118,4 +118,52 @@ public class MapperConfig {
                 .addMapping(TipoRiesgo::getDescripcion, TipoRiesgoDTO::setDescripcion);
         return mapper;
     }
+
+    @Bean
+    public ModelMapper AlertaMapper() {
+        ModelMapper mapper = new ModelMapper();
+
+        // ESCRITURA POST PUT - Alerta
+        mapper.createTypeMap(AlertaDTO.class, Alerta.class)
+                .addMapping(AlertaDTO::getZonaRiesgo, Alerta::setZonaRiesgo)
+                .addMapping(AlertaDTO::getTipoRiesgo, Alerta::setTipoRiesgo)
+                .addMapping(AlertaDTO::getUsuario, Alerta::setUsuario)
+                .addMapping(AlertaDTO::getNivel, Alerta::setNivel)
+                .addMapping(AlertaDTO::getDescripcion, Alerta::setDescripcion)
+                .addMapping(AlertaDTO::getFechaEmision, Alerta::setFechaEmision)
+                .addMapping(AlertaDTO::isEnabled, Alerta::setEnabled);
+
+        // LECTURA GET - Alerta
+        mapper.createTypeMap(Alerta.class, AlertaDTO.class)
+                .addMapping(Alerta::getZonaRiesgo, AlertaDTO::setZonaRiesgo)
+                .addMapping(Alerta::getTipoRiesgo, AlertaDTO::setTipoRiesgo)
+                .addMapping(Alerta::getUsuario, AlertaDTO::setUsuario)
+                .addMapping(Alerta::getNivel, AlertaDTO::setNivel)
+                .addMapping(Alerta::getDescripcion, AlertaDTO::setDescripcion)
+                .addMapping(Alerta::getFechaEmision, AlertaDTO::setFechaEmision)
+                .addMapping(Alerta::isEnabled, AlertaDTO::setEnabled);
+
+        return mapper;
+    }
+
+    @Bean
+    public ModelMapper RecursoAyudaMapper() {
+        ModelMapper mapper = new ModelMapper();
+
+        // ESCRITURA POST PUT - RecursoAyuda
+        mapper.createTypeMap(RecursoAyudaDTO.class, RecursoAyuda.class)
+                .addMapping(RecursoAyudaDTO::getPuntoAyuda, RecursoAyuda::setPuntoAyuda)
+                .addMapping(RecursoAyudaDTO::getNombre, RecursoAyuda::setNombre)
+                .addMapping(RecursoAyudaDTO::getCantidad, RecursoAyuda::setCantidad)
+                .addMapping(RecursoAyudaDTO::getUnidadMedida, RecursoAyuda::setUnidadMedida);
+
+        // LECTURA GET - RecursoAyuda
+        mapper.createTypeMap(RecursoAyuda.class, RecursoAyudaDTO.class)
+                .addMapping(RecursoAyuda::getPuntoAyuda, RecursoAyudaDTO::setPuntoAyuda)
+                .addMapping(RecursoAyuda::getNombre, RecursoAyudaDTO::setNombre)
+                .addMapping(RecursoAyuda::getCantidad, RecursoAyudaDTO::setCantidad)
+                .addMapping(RecursoAyuda::getUnidadMedida, RecursoAyudaDTO::setUnidadMedida);
+
+        return mapper;
+    }
 }

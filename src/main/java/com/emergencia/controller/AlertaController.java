@@ -1,8 +1,11 @@
 package com.emergencia.controller;
 
+import com.emergencia.dto.AlertaDTO;
 import com.emergencia.model.Alerta;
 import com.emergencia.service.IAlertaService;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,28 +18,37 @@ import java.util.List;
 public class AlertaController {
     private final IAlertaService service;
 
+    @Qualifier("AlertaMapper")
+    private final ModelMapper alertaMapper;
+
     @GetMapping
-    private ResponseEntity<List<Alerta>> findAll() throws  Exception{
-        List<Alerta> list = service.findAll();
+    private ResponseEntity<List<AlertaDTO>> findAll() throws Exception {
+        List<AlertaDTO> list = service.findAll().stream()
+                .map(alerta -> alertaMapper.map(alerta, AlertaDTO.class))
+                .toList();
         return ResponseEntity.ok(list); // 200
     }
 
     @GetMapping("/{id}")
-    private ResponseEntity<Alerta> findById(@PathVariable Integer id) throws  Exception{
+    private ResponseEntity<AlertaDTO> findById(@PathVariable Integer id) throws Exception {
         Alerta obj = service.findById(id);
-        return ResponseEntity.ok(obj); // 200
+        return ResponseEntity.ok(alertaMapper.map(obj, AlertaDTO.class)); // 200
     }
 
     @PostMapping
-    private ResponseEntity<Alerta> save(@RequestBody Alerta alerta) throws Exception{
+    private ResponseEntity<AlertaDTO> save(@RequestBody AlertaDTO dto) throws Exception {
+        Alerta alerta = alertaMapper.map(dto, Alerta.class);
+        alerta.setIdAlerta(null);
         Alerta obj = service.save(alerta);
-        return new ResponseEntity<>(obj, HttpStatus.CREATED); // 201
+        return new ResponseEntity<>(alertaMapper.map(obj, AlertaDTO.class), HttpStatus.CREATED); // 201
     }
 
     @PutMapping("/{id}")
-    private ResponseEntity<Alerta> update(@PathVariable Integer id, @RequestBody Alerta alerta) throws Exception{
+    private ResponseEntity<AlertaDTO> update(@PathVariable Integer id, @RequestBody AlertaDTO dto) throws Exception {
+        Alerta alerta = alertaMapper.map(dto, Alerta.class);
+        alerta.setIdAlerta(id);
         Alerta obj = service.update(id, alerta);
-        return ResponseEntity.ok(obj);
+        return ResponseEntity.ok(alertaMapper.map(obj, AlertaDTO.class));
     }
 
     @DeleteMapping("/{id}")
