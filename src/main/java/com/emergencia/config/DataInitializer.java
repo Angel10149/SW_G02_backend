@@ -1,7 +1,9 @@
 package com.emergencia.config;
 
+import com.emergencia.model.Nivel;
 import com.emergencia.model.Rol;
 import com.emergencia.model.TipoPuntoAyuda;
+import com.emergencia.repository.INivelRepository;
 import com.emergencia.repository.IRolRepository;
 import com.emergencia.repository.ITipoPuntoAyudaRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +17,7 @@ public class DataInitializer {
 
     private final IRolRepository rolRepository;
     private final ITipoPuntoAyudaRepository tipoPuntoAyudaRepository;
+    private final INivelRepository nivelRepository;
 
     @Bean
     public CommandLineRunner initData() {
@@ -36,6 +39,15 @@ public class DataInitializer {
                     "Lugar donde se entregan víveres, agua, medicamentos y otros suministros.");
             createTipoPuntoAyuda("PUNTO_EVACUACION", "Punto de evacuación",
                     "Lugar seguro donde se reúnen las personas evacuadas durante una emergencia.");
+
+            createNivel("Verde", "Vigilancia",
+                    "Monitoreo preventivo; no se identifican condiciones de peligro inminente.");
+            createNivel("Amarillo", "Prealerta",
+                    "Hay condiciones que requieren atención y preparación de la población.");
+            createNivel("Naranja", "Alerta",
+                    "Existe riesgo alto; se deben activar medidas preventivas y coordinar recursos.");
+            createNivel("Rojo", "Emergencia",
+                    "Peligro inminente o evento en curso; se requiere respuesta inmediata.");
         };
     }
 
@@ -49,5 +61,13 @@ public class DataInitializer {
         if (tipoPuntoAyudaRepository.findByCodigo(codigo).isEmpty()) {
             tipoPuntoAyudaRepository.save(new TipoPuntoAyuda(null, codigo, nombre, descripcion));
         }
+    }
+
+    private void createNivel(String codigo, String nombre, String descripcion) {
+        Nivel nivel = nivelRepository.findByCodigo(codigo)
+                .orElseGet(() -> new Nivel(null, codigo, nombre, descripcion));
+        nivel.setNombre(nombre);
+        nivel.setDescripcion(descripcion);
+        nivelRepository.save(nivel);
     }
 }

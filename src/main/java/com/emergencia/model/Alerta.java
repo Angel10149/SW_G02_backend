@@ -18,6 +18,7 @@ import java.util.List;
 public class Alerta {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
     private Integer idAlerta;
 
@@ -33,12 +34,9 @@ public class Alerta {
     @JoinColumn(name="idUsuario", nullable = false, foreignKey = @ForeignKey( name="FK_ALERTA_USUARIO"))
     private Usuario usuario;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name="nivelAlerta",
-            joinColumns = @JoinColumn(name = "idAlerta", referencedColumnName = "idAlerta"),
-            inverseJoinColumns = @JoinColumn(name="idNivel", referencedColumnName = "idNivel")
-    )
-    private List<Nivel> niveles;
+    @ManyToOne // FK
+    @JoinColumn(name="idNivel", nullable = false, foreignKey = @ForeignKey( name="FK_ALERTA_NIVEL"))
+    private Nivel nivel;
 
     @Column(nullable = false, length = 120)
     private String descripcion;
