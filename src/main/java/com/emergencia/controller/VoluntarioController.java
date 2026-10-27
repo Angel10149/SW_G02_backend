@@ -19,7 +19,7 @@ import java.util.List;
 public class VoluntarioController {
     private final IVoluntarioService service;
 
-    @Qualifier("defaultMapper")
+    @Qualifier("VoluntarioMapper")
     private final ModelMapper modelMapper;
 
     @GetMapping
@@ -36,7 +36,9 @@ public class VoluntarioController {
 
     @PostMapping
     private ResponseEntity<Void> save(@RequestBody VoluntarioDTO dto) throws Exception {
-        Voluntario obj = service.save(convertToEntity(dto));
+        Voluntario entity = convertToEntity(dto);
+        entity.setId(null);
+        Voluntario obj = service.save(entity);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
                 .buildAndExpand(obj.getId())
                 .toUri();
@@ -45,7 +47,9 @@ public class VoluntarioController {
 
     @PutMapping("/{id}")
     private ResponseEntity<VoluntarioDTO> update(@PathVariable Long id, @RequestBody VoluntarioDTO dto) throws Exception {
-        Voluntario obj = service.update(id, convertToEntity(dto));
+        Voluntario entity = convertToEntity(dto);
+        entity.setId(id);
+        Voluntario obj = service.update(id, entity);
         return ResponseEntity.ok(convertToDTO(obj));
     }
 
