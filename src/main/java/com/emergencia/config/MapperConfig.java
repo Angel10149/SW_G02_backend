@@ -118,4 +118,100 @@ public class MapperConfig {
                 .addMapping(TipoRiesgo::getDescripcion, TipoRiesgoDTO::setDescripcion);
         return mapper;
     }
+
+    @Bean
+    public ModelMapper AlertaMapper() {
+        ModelMapper mapper = new ModelMapper();
+
+        // ESCRITURA POST PUT - Alerta
+        mapper.createTypeMap(AlertaDTO.class, Alerta.class)
+                .addMapping(AlertaDTO::getZonaRiesgo, Alerta::setZonaRiesgo)
+                .addMapping(AlertaDTO::getTipoRiesgo, Alerta::setTipoRiesgo)
+                .addMapping(AlertaDTO::getUsuario, Alerta::setUsuario)
+                .addMapping(AlertaDTO::getNivel, Alerta::setNivel)
+                .addMapping(AlertaDTO::getDescripcion, Alerta::setDescripcion)
+                .addMapping(AlertaDTO::getFechaEmision, Alerta::setFechaEmision)
+                .addMapping(AlertaDTO::isEnabled, Alerta::setEnabled);
+
+        // LECTURA GET - Alerta
+        mapper.createTypeMap(Alerta.class, AlertaDTO.class)
+                .addMapping(Alerta::getZonaRiesgo, AlertaDTO::setZonaRiesgo)
+                .addMapping(Alerta::getTipoRiesgo, AlertaDTO::setTipoRiesgo)
+                .addMapping(Alerta::getUsuario, AlertaDTO::setUsuario)
+                .addMapping(Alerta::getNivel, AlertaDTO::setNivel)
+                .addMapping(Alerta::getDescripcion, AlertaDTO::setDescripcion)
+                .addMapping(Alerta::getFechaEmision, AlertaDTO::setFechaEmision)
+                .addMapping(Alerta::isEnabled, AlertaDTO::setEnabled);
+
+        return mapper;
+    }
+
+    @Bean
+    public ModelMapper RecursoAyudaMapper() {
+        ModelMapper mapper = new ModelMapper();
+
+        // ESCRITURA POST PUT - RecursoAyuda
+        mapper.createTypeMap(RecursoAyudaDTO.class, RecursoAyuda.class)
+                .addMapping(RecursoAyudaDTO::getPuntoAyuda, RecursoAyuda::setPuntoAyuda)
+                .addMapping(RecursoAyudaDTO::getNombre, RecursoAyuda::setNombre)
+                .addMapping(RecursoAyudaDTO::getCantidad, RecursoAyuda::setCantidad)
+                .addMapping(RecursoAyudaDTO::getUnidadMedida, RecursoAyuda::setUnidadMedida);
+
+        // LECTURA GET - RecursoAyuda
+        mapper.createTypeMap(RecursoAyuda.class, RecursoAyudaDTO.class)
+                .addMapping(RecursoAyuda::getPuntoAyuda, RecursoAyudaDTO::setPuntoAyuda)
+                .addMapping(RecursoAyuda::getNombre, RecursoAyudaDTO::setNombre)
+                .addMapping(RecursoAyuda::getCantidad, RecursoAyudaDTO::setCantidad)
+                .addMapping(RecursoAyuda::getUnidadMedida, RecursoAyudaDTO::setUnidadMedida);
+
+        return mapper;
+    }
+
+    @Bean
+    public ModelMapper ZonaRiesgoMapper() {
+        ModelMapper mapper = new ModelMapper();
+
+        // ESCRITURA POST PUT - ZonaRiesgo
+        mapper.createTypeMap(ZonaRiesgoDTO.class, ZonaRiesgo.class)
+                .addMapping(ZonaRiesgoDTO::getIdZona, ZonaRiesgo::setIdZona)
+                .addMapping(ZonaRiesgoDTO::getNombre, ZonaRiesgo::setNombre)
+                .addMapping(ZonaRiesgoDTO::getDistrito, ZonaRiesgo::setDistrito)
+                .addMapping(ZonaRiesgoDTO::getNivelRiesgo, ZonaRiesgo::setNivelRiesgo)
+                .addMapping(ZonaRiesgoDTO::getPoblacionEstimada, ZonaRiesgo::setPoblacionEstimada)
+                .addMapping(ZonaRiesgoDTO::getLatitud, ZonaRiesgo::setLatitud)
+                .addMapping(ZonaRiesgoDTO::getLongitud, ZonaRiesgo::setLongitud);
+
+        // LECTURA GET - ZonaRiesgo
+        mapper.createTypeMap(ZonaRiesgo.class, ZonaRiesgoDTO.class)
+                .addMapping(ZonaRiesgo::getIdZona, ZonaRiesgoDTO::setIdZona)
+                .addMapping(ZonaRiesgo::getNombre, ZonaRiesgoDTO::setNombre)
+                .addMapping(ZonaRiesgo::getDistrito, ZonaRiesgoDTO::setDistrito)
+                .addMapping(ZonaRiesgo::getNivelRiesgo, ZonaRiesgoDTO::setNivelRiesgo)
+                .addMapping(ZonaRiesgo::getPoblacionEstimada, ZonaRiesgoDTO::setPoblacionEstimada)
+                .addMapping(ZonaRiesgo::getLatitud, ZonaRiesgoDTO::setLatitud)
+                .addMapping(ZonaRiesgo::getLongitud, ZonaRiesgoDTO::setLongitud);
+
+        return mapper;
+    }
+
+    @Bean
+    public ModelMapper EstacionMonitoreoMapper() {
+        ModelMapper mapper = new ModelMapper();
+
+        // ESCRITURA POST PUT - EstacionMonitoreo
+        mapper.createTypeMap(EstacionMonitoreoDTO.class, EstacionMonitoreo.class)
+                .addMapping(EstacionMonitoreoDTO::getIdEstacionMonitoreo, EstacionMonitoreo::setIdEstacionMonitoreo)
+                .addMapping(EstacionMonitoreoDTO::getNombre, EstacionMonitoreo::setNombre)
+                .addMapping(EstacionMonitoreoDTO::getTipo, EstacionMonitoreo::setTipo)
+                .addMapping(EstacionMonitoreoDTO::getZonaRiesgo, EstacionMonitoreo::setZonaRiesgo);
+
+        // LECTURA GET - EstacionMonitoreo
+        mapper.createTypeMap(EstacionMonitoreo.class, EstacionMonitoreoDTO.class)
+                .addMapping(EstacionMonitoreo::getIdEstacionMonitoreo, EstacionMonitoreoDTO::setIdEstacionMonitoreo)
+                .addMapping(EstacionMonitoreo::getNombre, EstacionMonitoreoDTO::setNombre)
+                .addMapping(EstacionMonitoreo::getTipo, EstacionMonitoreoDTO::setTipo)
+                .addMapping(EstacionMonitoreo::getZonaRiesgo, EstacionMonitoreoDTO::setZonaRiesgo);
+
+        return mapper;
+    }
 }

@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 public class LecturaMonitoreo {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
     private Integer idEstacion;
 

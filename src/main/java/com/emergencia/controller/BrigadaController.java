@@ -19,7 +19,7 @@ import java.util.List;
 public class BrigadaController {
     private final IBrigadaService service;
 
-    @Qualifier("defaultMapper")
+    @Qualifier("BrigadaMapper")
     private final ModelMapper modelMapper;
 
     @GetMapping
@@ -36,7 +36,9 @@ public class BrigadaController {
 
     @PostMapping
     private ResponseEntity<Void> save(@RequestBody BrigadaDTO dto) throws Exception {
-        Brigada obj = service.save(convertToEntity(dto));
+        Brigada entity = convertToEntity(dto);
+        entity.setId(null);
+        Brigada obj = service.save(entity);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
                 .buildAndExpand(obj.getId())
                 .toUri();
@@ -45,7 +47,9 @@ public class BrigadaController {
 
     @PutMapping("/{id}")
     private ResponseEntity<BrigadaDTO> update(@PathVariable Long id, @RequestBody BrigadaDTO dto) throws Exception {
-        Brigada obj = service.update(id, convertToEntity(dto));
+        Brigada entity = convertToEntity(dto);
+        entity.setId(id);
+        Brigada obj = service.update(id, entity);
         return ResponseEntity.ok(convertToDTO(obj));
     }
 

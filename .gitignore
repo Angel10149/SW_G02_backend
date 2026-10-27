@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Postman ###
+postman/
+!postman/
+postman/*
+!postman/postman/
+postman/postman/*
+!postman/postman/SW_G02_backend.postman_collection.json
