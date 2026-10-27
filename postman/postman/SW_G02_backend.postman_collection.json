@@ -1,0 +1,314 @@
+{
+  "info": {
+    "name": "SW_G02 Backend - Emergencias",
+    "description": "Pruebas CRUD para la API de emergencias. Iniciar el backend en el puerto 9494 y ajustar los IDs de relaciones según la base de datos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:9494/v1" },
+    { "key": "idAlerta", "value": "1" },
+    { "key": "idBrigada", "value": "1" },
+    { "key": "idEstacionMonitoreo", "value": "1" },
+    { "key": "idLecturaMonitoreo", "value": "1" },
+    { "key": "idPuntoAyuda", "value": "1" },
+    { "key": "idRecursoAyuda", "value": "1" },
+    { "key": "idReporteIncidente", "value": "1" },
+    { "key": "idTipoRiesgo", "value": "1" },
+    { "key": "idUsuario", "value": "1" },
+    { "key": "idVoluntario", "value": "1" },
+    { "key": "idZonaRiesgo", "value": "1" },
+    { "key": "idRol", "value": "1" },
+    { "key": "idNivelRiesgo", "value": "1" },
+    { "key": "idTipo", "value": "1" },
+    { "key": "idNivel", "value": "1" },
+    { "key": "idTipoPuntoAyuda", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1 - Alerta",
+      "item": [
+        { "name": "1.1 GET listar", "request": { "method": "GET", "url": "{{baseUrl}}/Alerta" } },
+        { "name": "1.2 GET por id", "request": { "method": "GET", "url": "{{baseUrl}}/Alerta/{{idAlerta}}" } },
+        {
+          "name": "1.3 POST crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"zonaRiesgo\":{\"idZona\":{{idZonaRiesgo}}},\"tipoRiesgo\":{\"id\":{{idTipoRiesgo}}},\"usuario\":{\"idUsuario\":{{idUsuario}}},\"nivel\":{\"idNivel\":{{idNivel}}},\"descripcion\":\"Alerta de prueba\",\"fechaEmision\":\"2026-10-27T10:00:00\",\"enabled\":true}" },
+            "url": "{{baseUrl}}/Alerta"
+          }
+        },
+        {
+          "name": "1.4 PUT actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"idAlerta\":{{idAlerta}},\"zonaRiesgo\":{\"idZona\":{{idZonaRiesgo}}},\"tipoRiesgo\":{\"id\":{{idTipoRiesgo}}},\"usuario\":{\"idUsuario\":{{idUsuario}}},\"nivel\":{\"idNivel\":{{idNivel}}},\"descripcion\":\"Alerta actualizada\",\"fechaEmision\":\"2026-10-27T10:00:00\",\"enabled\":true}" },
+            "url": "{{baseUrl}}/Alerta/{{idAlerta}}"
+          }
+        },
+        { "name": "1.5 DELETE eliminar", "request": { "method": "DELETE", "url": "{{baseUrl}}/Alerta/{{idAlerta}}" } }
+      ]
+    },
+    {
+      "name": "2 - Brigada",
+      "item": [
+        { "name": "2.1 GET listar", "request": { "method": "GET", "url": "{{baseUrl}}/brigada" } },
+        { "name": "2.2 GET por id", "request": { "method": "GET", "url": "{{baseUrl}}/brigada/{{idBrigada}}" } },
+        {
+          "name": "2.3 POST crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nombre\":\"Brigada de prueba\",\"tipo\":\"RESCATE\",\"zona\":{\"idZona\":{{idZonaRiesgo}}}}" },
+            "url": "{{baseUrl}}/brigada"
+          }
+        },
+        {
+          "name": "2.4 PUT actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"id\":{{idBrigada}},\"nombre\":\"Brigada actualizada\",\"tipo\":\"RESCATE\",\"zona\":{\"idZona\":{{idZonaRiesgo}}}}" },
+            "url": "{{baseUrl}}/brigada/{{idBrigada}}"
+          }
+        },
+        { "name": "2.5 DELETE eliminar", "request": { "method": "DELETE", "url": "{{baseUrl}}/brigada/{{idBrigada}}" } }
+      ]
+    },
+    {
+      "name": "3 - EstacionMonitoreo",
+      "item": [
+        { "name": "3.1 GET listar", "request": { "method": "GET", "url": "{{baseUrl}}/estacionMonitoreo" } },
+        { "name": "3.2 GET por id", "request": { "method": "GET", "url": "{{baseUrl}}/estacionMonitoreo/{{idEstacionMonitoreo}}" } },
+        {
+          "name": "3.3 POST crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nombre\":\"Estación de prueba\",\"tipo\":{\"idTipo\":{{idTipo}}},\"zonaRiesgo\":{\"idZona\":{{idZonaRiesgo}}}}" },
+            "url": "{{baseUrl}}/estacionMonitoreo"
+          }
+        },
+        {
+          "name": "3.4 PUT actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"idEstacionMonitoreo\":{{idEstacionMonitoreo}},\"nombre\":\"Estación actualizada\",\"tipo\":{\"idTipo\":{{idTipo}}},\"zonaRiesgo\":{\"idZona\":{{idZonaRiesgo}}}}" },
+            "url": "{{baseUrl}}/estacionMonitoreo/{{idEstacionMonitoreo}}"
+          }
+        },
+        { "name": "3.5 DELETE eliminar", "request": { "method": "DELETE", "url": "{{baseUrl}}/estacionMonitoreo/{{idEstacionMonitoreo}}" } }
+      ]
+    },
+    {
+      "name": "4 - LecturaMonitoreo",
+      "item": [
+        { "name": "4.1 GET listar", "request": { "method": "GET", "url": "{{baseUrl}}/lecturaMonitoreo" } },
+        { "name": "4.2 GET por id", "request": { "method": "GET", "url": "{{baseUrl}}/lecturaMonitoreo/{{idLecturaMonitoreo}}" } },
+        {
+          "name": "4.3 POST crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"estacionMonitoreo\":{\"idEstacionMonitoreo\":{{idEstacionMonitoreo}}},\"valor\":25.5,\"unidadMedida\":\"°C\",\"fecha\":\"2026-01-01T10:00:00\",\"exedeUmbral\":false}" },
+            "url": "{{baseUrl}}/lecturaMonitoreo"
+          }
+        },
+        {
+          "name": "4.4 PUT actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"idEstacion\":{{idLecturaMonitoreo}},\"estacionMonitoreo\":{\"idEstacionMonitoreo\":{{idEstacionMonitoreo}}},\"valor\":26.5,\"unidadMedida\":\"°C\",\"fecha\":\"2026-01-01T10:00:00\",\"exedeUmbral\":true}" },
+            "url": "{{baseUrl}}/lecturaMonitoreo/{{idLecturaMonitoreo}}"
+          }
+        },
+        { "name": "4.5 DELETE eliminar", "request": { "method": "DELETE", "url": "{{baseUrl}}/lecturaMonitoreo/{{idLecturaMonitoreo}}" } }
+      ]
+    },
+    {
+      "name": "5 - PuntoAyuda",
+      "item": [
+        { "name": "5.1 GET listar", "request": { "method": "GET", "url": "{{baseUrl}}/puntoAyuda" } },
+        { "name": "5.2 GET por id", "request": { "method": "GET", "url": "{{baseUrl}}/puntoAyuda/{{idPuntoAyuda}}" } },
+        {
+          "name": "5.3 POST crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nombre\":\"Punto de ayuda de prueba\",\"tipoPuntoAyuda\":{\"idTipoPuntoAyuda\":{{idTipoPuntoAyuda}}},\"direccion\":\"Av. Principal 100\",\"capacidad\":100,\"zonaRiesgo\":{\"idZona\":{{idZonaRiesgo}}}}" },
+            "url": "{{baseUrl}}/puntoAyuda"
+          }
+        },
+        {
+          "name": "5.4 PUT actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"idPuntoAyuda\":{{idPuntoAyuda}},\"nombre\":\"Punto de ayuda actualizado\",\"tipoPuntoAyuda\":{\"idTipoPuntoAyuda\":{{idTipoPuntoAyuda}}},\"direccion\":\"Av. Principal 200\",\"capacidad\":150,\"zonaRiesgo\":{\"idZona\":{{idZonaRiesgo}}}}" },
+            "url": "{{baseUrl}}/puntoAyuda/{{idPuntoAyuda}}"
+          }
+        },
+        { "name": "5.5 DELETE eliminar", "request": { "method": "DELETE", "url": "{{baseUrl}}/puntoAyuda/{{idPuntoAyuda}}" } }
+      ]
+    },
+    {
+      "name": "6 - RecursoAyuda",
+      "item": [
+        { "name": "6.1 GET listar", "request": { "method": "GET", "url": "{{baseUrl}}/recursoAyuda" } },
+        { "name": "6.2 GET por id", "request": { "method": "GET", "url": "{{baseUrl}}/recursoAyuda/{{idRecursoAyuda}}" } },
+        {
+          "name": "6.3 POST crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"puntoAyuda\":{\"idPuntoAyuda\":{{idPuntoAyuda}}},\"nombre\":\"Agua\",\"cantidad\":100,\"unidadMedida\":\"UNIDAD\"}" },
+            "url": "{{baseUrl}}/recursoAyuda"
+          }
+        },
+        {
+          "name": "6.4 PUT actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"idRecursoAyuda\":{{idRecursoAyuda}},\"puntoAyuda\":{\"idPuntoAyuda\":{{idPuntoAyuda}}},\"nombre\":\"Agua embotellada\",\"cantidad\":150,\"unidadMedida\":\"UNIDAD\"}" },
+            "url": "{{baseUrl}}/recursoAyuda/{{idRecursoAyuda}}"
+          }
+        },
+        { "name": "6.5 DELETE eliminar", "request": { "method": "DELETE", "url": "{{baseUrl}}/recursoAyuda/{{idRecursoAyuda}}" } }
+      ]
+    },
+    {
+      "name": "7 - ReporteIncidente",
+      "item": [
+        { "name": "7.1 GET listar", "request": { "method": "GET", "url": "{{baseUrl}}/reporteIncidente" } },
+        { "name": "7.2 GET por id", "request": { "method": "GET", "url": "{{baseUrl}}/reporteIncidente/{{idReporteIncidente}}" } },
+        {
+          "name": "7.3 POST crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"zona\":{\"idZona\":{{idZonaRiesgo}}},\"nombreCiudadano\":\"Juan\",\"apellidoCiudadano\":\"Pérez\",\"documentoCiudadano\":\"70000001\",\"telefonoCiudadano\":\"999999999\",\"descripcion\":\"Reporte de incidente de prueba\",\"fecha\":\"2026-01-01T10:00:00\",\"estado\":\"PENDIENTE\"}" },
+            "url": "{{baseUrl}}/reporteIncidente"
+          }
+        },
+        {
+          "name": "7.4 PUT actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"id\":{{idReporteIncidente}},\"zona\":{\"idZona\":{{idZonaRiesgo}}},\"nombreCiudadano\":\"Juan\",\"apellidoCiudadano\":\"Pérez\",\"documentoCiudadano\":\"70000001\",\"telefonoCiudadano\":\"999999999\",\"descripcion\":\"Reporte actualizado\",\"fecha\":\"2026-01-01T10:00:00\",\"estado\":\"ATENDIDO\"}" },
+            "url": "{{baseUrl}}/reporteIncidente/{{idReporteIncidente}}"
+          }
+        },
+        { "name": "7.5 DELETE eliminar", "request": { "method": "DELETE", "url": "{{baseUrl}}/reporteIncidente/{{idReporteIncidente}}" } }
+      ]
+    },
+    {
+      "name": "8 - TipoRiesgo",
+      "item": [
+        { "name": "8.1 GET listar", "request": { "method": "GET", "url": "{{baseUrl}}/tipoRiesgo" } },
+        { "name": "8.2 GET por id", "request": { "method": "GET", "url": "{{baseUrl}}/tipoRiesgo/{{idTipoRiesgo}}" } },
+        {
+          "name": "8.3 POST crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nombre\":\"Inundación\",\"descripcion\":\"Riesgo de inundación\"}" },
+            "url": "{{baseUrl}}/tipoRiesgo"
+          }
+        },
+        {
+          "name": "8.4 PUT actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"id\":{{idTipoRiesgo}},\"nombre\":\"Inundación actualizada\",\"descripcion\":\"Descripción actualizada\"}" },
+            "url": "{{baseUrl}}/tipoRiesgo/{{idTipoRiesgo}}"
+          }
+        },
+        { "name": "8.5 DELETE eliminar", "request": { "method": "DELETE", "url": "{{baseUrl}}/tipoRiesgo/{{idTipoRiesgo}}" } }
+      ]
+    },
+    {
+      "name": "9 - Usuario",
+      "item": [
+        { "name": "9.1 GET listar", "request": { "method": "GET", "url": "{{baseUrl}}/usuario" } },
+        { "name": "9.2 GET por id", "request": { "method": "GET", "url": "{{baseUrl}}/usuario/{{idUsuario}}" } },
+        {
+          "name": "9.3 POST crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"userName\":\"usuario.prueba\",\"password\":\"Password123\",\"rol\":{\"idRol\":{{idRol}}},\"nombre\":\"Usuario\",\"apellido\":\"Prueba\",\"enabled\":true}" },
+            "url": "{{baseUrl}}/usuario"
+          }
+        },
+        {
+          "name": "9.4 PUT actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"idUsuario\":{{idUsuario}},\"userName\":\"usuario.actualizado\",\"password\":\"Password456\",\"rol\":{\"idRol\":{{idRol}}},\"nombre\":\"Usuario\",\"apellido\":\"Actualizado\",\"enabled\":true}" },
+            "url": "{{baseUrl}}/usuario/{{idUsuario}}"
+          }
+        },
+        { "name": "9.5 DELETE eliminar", "request": { "method": "DELETE", "url": "{{baseUrl}}/usuario/{{idUsuario}}" } }
+      ]
+    },
+    {
+      "name": "10 - Voluntario",
+      "item": [
+        { "name": "10.1 GET listar", "request": { "method": "GET", "url": "{{baseUrl}}/voluntario" } },
+        { "name": "10.2 GET por id", "request": { "method": "GET", "url": "{{baseUrl}}/voluntario/{{idVoluntario}}" } },
+        {
+          "name": "10.3 POST crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nombre\":\"Ana\",\"apellido\":\"Voluntaria\",\"documento\":\"70000002\",\"telefono\":\"988888888\",\"brigada\":{\"id\":{{idBrigada}}}}" },
+            "url": "{{baseUrl}}/voluntario"
+          }
+        },
+        {
+          "name": "10.4 PUT actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"id\":{{idVoluntario}},\"nombre\":\"Ana\",\"apellido\":\"Actualizada\",\"documento\":\"70000002\",\"telefono\":\"977777777\",\"brigada\":{\"id\":{{idBrigada}}}}" },
+            "url": "{{baseUrl}}/voluntario/{{idVoluntario}}"
+          }
+        },
+        { "name": "10.5 DELETE eliminar", "request": { "method": "DELETE", "url": "{{baseUrl}}/voluntario/{{idVoluntario}}" } }
+      ]
+    },
+    {
+      "name": "11 - ZonaRiesgo",
+      "item": [
+        { "name": "11.1 GET listar", "request": { "method": "GET", "url": "{{baseUrl}}/zonaRiesgo" } },
+        { "name": "11.2 GET por id", "request": { "method": "GET", "url": "{{baseUrl}}/zonaRiesgo/{{idZonaRiesgo}}" } },
+        {
+          "name": "11.3 POST crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nombre\":\"Zona de prueba\",\"distrito\":\"Distrito Central\",\"nivelRiesgo\":{\"idNivelRiesgo\":{{idNivelRiesgo}}},\"poblacionEstimada\":1000,\"latitud\":-12.05,\"longitud\":-77.04}" },
+            "url": "{{baseUrl}}/zonaRiesgo"
+          }
+        },
+        {
+          "name": "11.4 PUT actualizar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"idZona\":{{idZonaRiesgo}},\"nombre\":\"Zona actualizada\",\"distrito\":\"Distrito Central\",\"nivelRiesgo\":{\"idNivelRiesgo\":{{idNivelRiesgo}}},\"poblacionEstimada\":1200,\"latitud\":-12.05,\"longitud\":-77.04}" },
+            "url": "{{baseUrl}}/zonaRiesgo/{{idZonaRiesgo}}"
+          }
+        },
+        { "name": "11.5 DELETE eliminar", "request": { "method": "DELETE", "url": "{{baseUrl}}/zonaRiesgo/{{idZonaRiesgo}}" } }
+      ]
+    }
+  ]
+}

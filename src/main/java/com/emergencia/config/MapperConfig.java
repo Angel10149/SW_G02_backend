@@ -166,4 +166,52 @@ public class MapperConfig {
 
         return mapper;
     }
+
+    @Bean
+    public ModelMapper ZonaRiesgoMapper() {
+        ModelMapper mapper = new ModelMapper();
+
+        // ESCRITURA POST PUT - ZonaRiesgo
+        mapper.createTypeMap(ZonaRiesgoDTO.class, ZonaRiesgo.class)
+                .addMapping(ZonaRiesgoDTO::getIdZona, ZonaRiesgo::setIdZona)
+                .addMapping(ZonaRiesgoDTO::getNombre, ZonaRiesgo::setNombre)
+                .addMapping(ZonaRiesgoDTO::getDistrito, ZonaRiesgo::setDistrito)
+                .addMapping(ZonaRiesgoDTO::getNivelRiesgo, ZonaRiesgo::setNivelRiesgo)
+                .addMapping(ZonaRiesgoDTO::getPoblacionEstimada, ZonaRiesgo::setPoblacionEstimada)
+                .addMapping(ZonaRiesgoDTO::getLatitud, ZonaRiesgo::setLatitud)
+                .addMapping(ZonaRiesgoDTO::getLongitud, ZonaRiesgo::setLongitud);
+
+        // LECTURA GET - ZonaRiesgo
+        mapper.createTypeMap(ZonaRiesgo.class, ZonaRiesgoDTO.class)
+                .addMapping(ZonaRiesgo::getIdZona, ZonaRiesgoDTO::setIdZona)
+                .addMapping(ZonaRiesgo::getNombre, ZonaRiesgoDTO::setNombre)
+                .addMapping(ZonaRiesgo::getDistrito, ZonaRiesgoDTO::setDistrito)
+                .addMapping(ZonaRiesgo::getNivelRiesgo, ZonaRiesgoDTO::setNivelRiesgo)
+                .addMapping(ZonaRiesgo::getPoblacionEstimada, ZonaRiesgoDTO::setPoblacionEstimada)
+                .addMapping(ZonaRiesgo::getLatitud, ZonaRiesgoDTO::setLatitud)
+                .addMapping(ZonaRiesgo::getLongitud, ZonaRiesgoDTO::setLongitud);
+
+        return mapper;
+    }
+
+    @Bean
+    public ModelMapper EstacionMonitoreoMapper() {
+        ModelMapper mapper = new ModelMapper();
+
+        // ESCRITURA POST PUT - EstacionMonitoreo
+        mapper.createTypeMap(EstacionMonitoreoDTO.class, EstacionMonitoreo.class)
+                .addMapping(EstacionMonitoreoDTO::getIdEstacionMonitoreo, EstacionMonitoreo::setIdEstacionMonitoreo)
+                .addMapping(EstacionMonitoreoDTO::getNombre, EstacionMonitoreo::setNombre)
+                .addMapping(EstacionMonitoreoDTO::getTipo, EstacionMonitoreo::setTipo)
+                .addMapping(EstacionMonitoreoDTO::getZonaRiesgo, EstacionMonitoreo::setZonaRiesgo);
+
+        // LECTURA GET - EstacionMonitoreo
+        mapper.createTypeMap(EstacionMonitoreo.class, EstacionMonitoreoDTO.class)
+                .addMapping(EstacionMonitoreo::getIdEstacionMonitoreo, EstacionMonitoreoDTO::setIdEstacionMonitoreo)
+                .addMapping(EstacionMonitoreo::getNombre, EstacionMonitoreoDTO::setNombre)
+                .addMapping(EstacionMonitoreo::getTipo, EstacionMonitoreoDTO::setTipo)
+                .addMapping(EstacionMonitoreo::getZonaRiesgo, EstacionMonitoreoDTO::setZonaRiesgo);
+
+        return mapper;
+    }
 }

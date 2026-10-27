@@ -3,6 +3,7 @@ package com.emergencia.model;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
@@ -10,12 +11,14 @@ import java.util.List;
 @Entity
 @Table(name = "zonaRiesgo")
 @Data
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @NoArgsConstructor
 @AllArgsConstructor
 public class ZonaRiesgo {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Integer idZona;
 
     @Column(nullable = false, length = 120)
@@ -32,4 +35,3 @@ public class ZonaRiesgo {
     private Double latitud;
     private Double longitud;
 }
-
