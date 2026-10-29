@@ -20,7 +20,7 @@ import java.util.List;
 public class UsuarioController {
     private final IUsuarioService service;
 
-    @Qualifier("defaultMapper")
+    @Qualifier("UsuarioMapper")
     private final ModelMapper modelMapper;
 
     @GetMapping

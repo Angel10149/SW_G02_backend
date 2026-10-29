@@ -152,6 +152,7 @@ public class MapperConfig {
 
         // ESCRITURA POST PUT - RecursoAyuda
         mapper.createTypeMap(RecursoAyudaDTO.class, RecursoAyuda.class)
+                .addMapping(RecursoAyudaDTO::getIdRecursoAyuda, RecursoAyuda::setIdRecursoAyuda)
                 .addMapping(RecursoAyudaDTO::getPuntoAyuda, RecursoAyuda::setPuntoAyuda)
                 .addMapping(RecursoAyudaDTO::getNombre, RecursoAyuda::setNombre)
                 .addMapping(RecursoAyudaDTO::getCantidad, RecursoAyuda::setCantidad)
@@ -159,6 +160,7 @@ public class MapperConfig {
 
         // LECTURA GET - RecursoAyuda
         mapper.createTypeMap(RecursoAyuda.class, RecursoAyudaDTO.class)
+                .addMapping(RecursoAyuda::getIdRecursoAyuda, RecursoAyudaDTO::setIdRecursoAyuda)
                 .addMapping(RecursoAyuda::getPuntoAyuda, RecursoAyudaDTO::setPuntoAyuda)
                 .addMapping(RecursoAyuda::getNombre, RecursoAyudaDTO::setNombre)
                 .addMapping(RecursoAyuda::getCantidad, RecursoAyudaDTO::setCantidad)
@@ -211,6 +213,56 @@ public class MapperConfig {
                 .addMapping(EstacionMonitoreo::getNombre, EstacionMonitoreoDTO::setNombre)
                 .addMapping(EstacionMonitoreo::getTipo, EstacionMonitoreoDTO::setTipo)
                 .addMapping(EstacionMonitoreo::getZonaRiesgo, EstacionMonitoreoDTO::setZonaRiesgo);
+
+        return mapper;
+    }
+
+    @Bean
+    public ModelMapper LecturaMonitoreoMapper() {
+        ModelMapper mapper = new ModelMapper();
+
+        // ESCRITURA POST PUT - LecturaMonitoreo
+        mapper.createTypeMap(LecturaMonitoreoDTO.class, LecturaMonitoreo.class)
+                .addMapping(LecturaMonitoreoDTO::getIdEstacion, LecturaMonitoreo::setIdEstacion)
+                .addMapping(LecturaMonitoreoDTO::getEstacionMonitoreo, LecturaMonitoreo::setEstacionMonitoreo)
+                .addMapping(LecturaMonitoreoDTO::getValor, LecturaMonitoreo::setValor)
+                .addMapping(LecturaMonitoreoDTO::getUnidadMedida, LecturaMonitoreo::setUnidadMedida)
+                .addMapping(LecturaMonitoreoDTO::getFecha, LecturaMonitoreo::setFecha)
+                .addMapping(LecturaMonitoreoDTO::isExedeUmbral, LecturaMonitoreo::setExedeUmbral);
+
+        // LECTURA GET - LecturaMonitoreo
+        mapper.createTypeMap(LecturaMonitoreo.class, LecturaMonitoreoDTO.class)
+                .addMapping(LecturaMonitoreo::getIdEstacion, LecturaMonitoreoDTO::setIdEstacion)
+                .addMapping(LecturaMonitoreo::getEstacionMonitoreo, LecturaMonitoreoDTO::setEstacionMonitoreo)
+                .addMapping(LecturaMonitoreo::getValor, LecturaMonitoreoDTO::setValor)
+                .addMapping(LecturaMonitoreo::getUnidadMedida, LecturaMonitoreoDTO::setUnidadMedida)
+                .addMapping(LecturaMonitoreo::getFecha, LecturaMonitoreoDTO::setFecha)
+                .addMapping(LecturaMonitoreo::isExedeUmbral, LecturaMonitoreoDTO::setExedeUmbral);
+
+        return mapper;
+    }
+
+    @Bean
+    public ModelMapper PuntoAyudaMapper() {
+        ModelMapper mapper = new ModelMapper();
+
+        // ESCRITURA POST PUT - PuntoAyuda
+        mapper.createTypeMap(PuntoAyudaDTO.class, PuntoAyuda.class)
+                .addMapping(PuntoAyudaDTO::getIdPuntoAyuda, PuntoAyuda::setIdPuntoAyuda)
+                .addMapping(PuntoAyudaDTO::getNombre, PuntoAyuda::setNombre)
+                .addMapping(PuntoAyudaDTO::getTipoPuntoAyuda, PuntoAyuda::setTipoPuntoAyuda)
+                .addMapping(PuntoAyudaDTO::getDireccion, PuntoAyuda::setDireccion)
+                .addMapping(PuntoAyudaDTO::getCapacidad, PuntoAyuda::setCapacidad)
+                .addMapping(PuntoAyudaDTO::getZonaRiesgo, PuntoAyuda::setZonaRiesgo);
+
+        // LECTURA GET - PuntoAyuda
+        mapper.createTypeMap(PuntoAyuda.class, PuntoAyudaDTO.class)
+                .addMapping(PuntoAyuda::getIdPuntoAyuda, PuntoAyudaDTO::setIdPuntoAyuda)
+                .addMapping(PuntoAyuda::getNombre, PuntoAyudaDTO::setNombre)
+                .addMapping(PuntoAyuda::getTipoPuntoAyuda, PuntoAyudaDTO::setTipoPuntoAyuda)
+                .addMapping(PuntoAyuda::getDireccion, PuntoAyudaDTO::setDireccion)
+                .addMapping(PuntoAyuda::getCapacidad, PuntoAyudaDTO::setCapacidad)
+                .addMapping(PuntoAyuda::getZonaRiesgo, PuntoAyudaDTO::setZonaRiesgo);
 
         return mapper;
     }
