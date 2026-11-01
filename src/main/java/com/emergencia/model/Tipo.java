@@ -3,6 +3,8 @@ package com.emergencia.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,8 +19,12 @@ import lombok.NoArgsConstructor;
 public class Tipo {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
     private Integer idTipo;
+
+    @Column(nullable = false, unique = true, length = 50)
+    private String codigo;
 
     @Column(nullable = false, length = 50)
     private String nombre;

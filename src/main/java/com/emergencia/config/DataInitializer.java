@@ -1,11 +1,15 @@
 package com.emergencia.config;
 
 import com.emergencia.model.Nivel;
+import com.emergencia.model.NivelRiesgo;
 import com.emergencia.model.Rol;
+import com.emergencia.model.Tipo;
 import com.emergencia.model.TipoPuntoAyuda;
 import com.emergencia.repository.INivelRepository;
+import com.emergencia.repository.INivelRiesgoRepository;
 import com.emergencia.repository.IRolRepository;
 import com.emergencia.repository.ITipoPuntoAyudaRepository;
+import com.emergencia.repository.ITipoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -18,6 +22,8 @@ public class DataInitializer {
     private final IRolRepository rolRepository;
     private final ITipoPuntoAyudaRepository tipoPuntoAyudaRepository;
     private final INivelRepository nivelRepository;
+    private final INivelRiesgoRepository nivelRiesgoRepository;
+    private final ITipoRepository tipoRepository;
 
     @Bean
     public CommandLineRunner initData() {
@@ -48,6 +54,24 @@ public class DataInitializer {
                     "Existe riesgo alto; se deben activar medidas preventivas y coordinar recursos.");
             createNivel("Rojo", "Emergencia",
                     "Peligro inminente o evento en curso; se requiere respuesta inmediata.");
+
+            createNivelRiesgo("BAJO", "Bajo",
+                    "Zona con baja susceptibilidad a inundaciones o movimientos en masa.");
+            createNivelRiesgo("MEDIO", "Medio",
+                    "Zona con susceptibilidad moderada ante lluvias intensas; requiere vigilancia preventiva.");
+            createNivelRiesgo("ALTO", "Alto",
+                    "Zona altamente expuesta a inundaciones, huaicos o desbordes de ríos durante El Niño Costero.");
+            createNivelRiesgo("MUY_ALTO", "Muy alto",
+                    "Zona crítica con peligro inminente de afectación severa a la población e infraestructura.");
+
+            createTipoEstacion("PLUVIOMETRICA", "Pluviométrica",
+                    "Estación destinada a medir la cantidad e intensidad de las precipitaciones (lluvias).");
+            createTipoEstacion("HIDROMETRICA", "Hidrométrica",
+                    "Estación ubicada en ríos o quebradas para monitorear el nivel y caudal del agua.");
+            createTipoEstacion("METEOROLOGICA", "Meteorológica",
+                    "Estación que registra variables climáticas como temperatura, humedad y velocidad del viento.");
+            createTipoEstacion("HIDROLOGICA", "Hidrológica",
+                    "Estación de monitoreo integral del comportamiento de cuencas y cuerpos de agua.");
         };
     }
 
@@ -69,5 +93,21 @@ public class DataInitializer {
         nivel.setNombre(nombre);
         nivel.setDescripcion(descripcion);
         nivelRepository.save(nivel);
+    }
+
+    private void createNivelRiesgo(String codigo, String nombre, String descripcion) {
+        NivelRiesgo nivelRiesgo = nivelRiesgoRepository.findByCodigo(codigo)
+                .orElseGet(() -> new NivelRiesgo(null, codigo, nombre, descripcion));
+        nivelRiesgo.setNombre(nombre);
+        nivelRiesgo.setDescripcion(descripcion);
+        nivelRiesgoRepository.save(nivelRiesgo);
+    }
+
+    private void createTipoEstacion(String codigo, String nombre, String descripcion) {
+        Tipo tipo = tipoRepository.findByCodigo(codigo)
+                .orElseGet(() -> new Tipo(null, codigo, nombre, descripcion));
+        tipo.setNombre(nombre);
+        tipo.setDescripcion(descripcion);
+        tipoRepository.save(tipo);
     }
 }
