@@ -5,6 +5,7 @@ import com.emergencia.repository.IGenericRepository;
 import com.emergencia.repository.IUsuarioRepository;
 import com.emergencia.service.IUsuarioService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,8 +14,27 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UsuarioService extends GenericService<Usuario, Integer> implements IUsuarioService {
     private  final IUsuarioRepository repo;
+    private final PasswordEncoder passwordEncoder;
+
     @Override
     protected IGenericRepository<Usuario, Integer> getRepo() {
         return repo;
+    }
+
+    @Override
+    public Usuario save(Usuario usuario) throws Exception {
+        usuario.setPassword(encode(usuario.getPassword()));
+        return super.save(usuario);
+    }
+
+    @Override
+    public Usuario update(Integer id, Usuario usuario) throws Exception {
+        usuario.setPassword(encode(usuario.getPassword()));
+        return super.update(id, usuario);
+    }
+
+    // Si ya viene encriptada (BCrypt empieza con $2) no se vuelve a encriptar
+    private String encode(String password) {
+        return password != null && password.startsWith("$2") ? password : passwordEncoder.encode(password);
     }
 }

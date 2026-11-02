@@ -5,15 +5,18 @@ import com.emergencia.model.NivelRiesgo;
 import com.emergencia.model.Rol;
 import com.emergencia.model.Tipo;
 import com.emergencia.model.TipoPuntoAyuda;
+import com.emergencia.model.Usuario;
 import com.emergencia.repository.INivelRepository;
 import com.emergencia.repository.INivelRiesgoRepository;
 import com.emergencia.repository.IRolRepository;
+import com.emergencia.repository.IUsuarioRepository;
 import com.emergencia.repository.ITipoPuntoAyudaRepository;
 import com.emergencia.repository.ITipoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 @RequiredArgsConstructor
@@ -24,6 +27,8 @@ public class DataInitializer {
     private final INivelRepository nivelRepository;
     private final INivelRiesgoRepository nivelRiesgoRepository;
     private final ITipoRepository tipoRepository;
+    private final IUsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Bean
     public CommandLineRunner initData() {
@@ -36,6 +41,9 @@ public class DataInitializer {
                     "Atiende emergencias asignadas, registra acciones realizadas y actualiza el estado de las intervenciones.");
             createRole("CIUDADANO", "Ciudadano",
                     "Registra reportes de riesgos o emergencias y consulta alertas e información preventiva.");
+
+            createUsuario("admin", "admin123", "ADMINISTRADOR", "Administrador", "Sistema");
+            createUsuario("operador", "operador123", "OPERADOR_DEFENSA_CIVIL", "Operador", "Defensa Civil");
 
             createTipoPuntoAyuda("ALBERGUE_TEMPORAL", "Albergue temporal",
                     "Espacio habilitado para alojar temporalmente a personas afectadas o evacuadas.");
@@ -78,6 +86,14 @@ public class DataInitializer {
     private void createRole(String codigo, String nombre, String descripcion) {
         if (rolRepository.findByCodigo(codigo).isEmpty()) {
             rolRepository.save(new Rol(null, codigo, nombre, descripcion));
+        }
+    }
+
+    private void createUsuario(String userName, String password, String codigoRol, String nombre, String apellido) {
+        if (usuarioRepository.findByUserName(userName).isEmpty()) {
+            Rol rol = rolRepository.findByCodigo(codigoRol).orElseThrow();
+            usuarioRepository.save(new Usuario(null, userName, passwordEncoder.encode(password),
+                    rol, nombre, apellido, true));
         }
     }
 
