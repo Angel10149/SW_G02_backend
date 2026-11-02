@@ -28,13 +28,11 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // Login y Swagger
+                        .requestMatchers("/error").permitAll()
                         .requestMatchers("/v1/auth/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        // Ciudadano (sin login): ver alertas, ver zonas y reportar incidente
                         .requestMatchers(HttpMethod.GET, "/v1/Alerta", "/v1/Alerta/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/v1/zonaRiesgo", "/v1/zonaRiesgo/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v1/reporteIncidente").permitAll()
-                        // Solo administrador
                         .requestMatchers("/v1/usuario/**").hasRole("ADMINISTRADOR")
                         // Todo lo demás: administrador u operador
                         .anyRequest().hasAnyRole("ADMINISTRADOR", "OPERADOR_DEFENSA_CIVIL"))
