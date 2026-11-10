@@ -3,58 +3,74 @@ package com.emergencia.controller;
 import com.emergencia.dto.PuntoAyudaDTO;
 import com.emergencia.model.PuntoAyuda;
 import com.emergencia.service.IPuntoAyudaService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.CrossOrigin;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/v1/puntoAyuda")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:4200")
+@Tag(name = "Puntos de Ayuda", description = "Operaciones permitidas sobre la entidad PuntoAyuda")
 public class PuntoAyudaController {
     private final IPuntoAyudaService service;
 
     @Qualifier("PuntoAyudaMapper")
     private final ModelMapper puntoAyudaMapper;
 
+    @Operation(summary = "Listar puntos de ayuda", description = "Retorna todos los puntos de ayuda registrados.")
+    @ApiResponse(responseCode = "200", description = "Listado obtenido con éxito")
     @GetMapping
-    private ResponseEntity<List<PuntoAyudaDTO>> findAll() throws Exception {
+    public ResponseEntity<List<PuntoAyudaDTO>> findAll() throws Exception {
         List<PuntoAyudaDTO> list = service.findAll().stream()
                 .map(punto -> puntoAyudaMapper.map(punto, PuntoAyudaDTO.class))
                 .toList();
         return ResponseEntity.ok(list); // 200
     }
 
+    @Operation(summary = "Obtener punto de ayuda por ID", description = "Busca y retorna los detalles de un punto de ayuda usando su identificador único.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Punto de ayuda encontrado con éxito"),
+            @ApiResponse(responseCode = "404", description = "El punto de ayuda solicitado no existe")
+    })
     @GetMapping("/{id}")
-    private ResponseEntity<PuntoAyudaDTO> findById(@PathVariable Integer id) throws Exception {
+    public ResponseEntity<PuntoAyudaDTO> findById(@PathVariable Integer id) throws Exception {
         PuntoAyuda obj = service.findById(id);
         return ResponseEntity.ok(puntoAyudaMapper.map(obj, PuntoAyudaDTO.class)); // 200
     }
 
+    @Operation(summary = "Registrar punto de ayuda", description = "Crea un nuevo punto de ayuda asociado a una zona de riesgo.")
+    @ApiResponse(responseCode = "201", description = "Punto de ayuda creado con éxito")
     @PostMapping
-    private ResponseEntity<PuntoAyudaDTO> save(@RequestBody PuntoAyudaDTO dto) throws Exception {
+    public ResponseEntity<PuntoAyudaDTO> save(@RequestBody PuntoAyudaDTO dto) throws Exception {
         PuntoAyuda puntoAyuda = puntoAyudaMapper.map(dto, PuntoAyuda.class);
         puntoAyuda.setIdPuntoAyuda(null);
         PuntoAyuda obj = service.save(puntoAyuda);
         return new ResponseEntity<>(puntoAyudaMapper.map(obj, PuntoAyudaDTO.class), HttpStatus.CREATED); // 201
     }
 
+    @Operation(summary = "Actualizar punto de ayuda", description = "Modifica los datos de un punto de ayuda existente.")
+    @ApiResponse(responseCode = "200", description = "Punto de ayuda actualizado con éxito")
     @PutMapping("/{id}")
-    private ResponseEntity<PuntoAyudaDTO> update(@PathVariable Integer id, @RequestBody PuntoAyudaDTO dto) throws Exception {
+    public ResponseEntity<PuntoAyudaDTO> update(@PathVariable Integer id, @RequestBody PuntoAyudaDTO dto) throws Exception {
         PuntoAyuda puntoAyuda = puntoAyudaMapper.map(dto, PuntoAyuda.class);
         puntoAyuda.setIdPuntoAyuda(id);
         PuntoAyuda obj = service.update(id, puntoAyuda);
         return ResponseEntity.ok(puntoAyudaMapper.map(obj, PuntoAyudaDTO.class));
     }
 
+    @Operation(summary = "Eliminar punto de ayuda", description = "Elimina un punto de ayuda por su identificador.")
+    @ApiResponse(responseCode = "204", description = "Punto de ayuda eliminado con éxito")
     @DeleteMapping("/{id}")
-    private ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
+    public ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
         service.delete(id);
         return ResponseEntity.noContent().build(); // 204
     }

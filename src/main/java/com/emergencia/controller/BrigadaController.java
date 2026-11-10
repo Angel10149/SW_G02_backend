@@ -31,7 +31,7 @@ public class BrigadaController {
     @Operation(summary = "Listar brigadas", description = "Retorna todas las brigadas registradas.")
     @ApiResponse(responseCode = "200", description = "Listado obtenido con éxito")
     @GetMapping
-    private ResponseEntity<List<BrigadaDTO>> findAll() throws Exception {
+    public ResponseEntity<List<BrigadaDTO>> findAll() throws Exception {
         List<BrigadaDTO> list = service.findAll().stream().map(this::convertToDTO).toList();
         return ResponseEntity.ok(list);
     }
@@ -42,7 +42,7 @@ public class BrigadaController {
             @ApiResponse(responseCode = "404", description = "La brigada solicitada no existe")
     })
     @GetMapping("/{id}")
-    private ResponseEntity<BrigadaDTO> findById(@PathVariable Long id) throws Exception {
+    public ResponseEntity<BrigadaDTO> findById(@PathVariable Long id) throws Exception {
         Brigada obj = service.findById(id);
         return ResponseEntity.ok(convertToDTO(obj));
     }
@@ -50,7 +50,7 @@ public class BrigadaController {
     @Operation(summary = "Registrar brigada", description = "Crea una nueva brigada asignada a una zona de riesgo.")
     @ApiResponse(responseCode = "201", description = "Brigada creada con éxito")
     @PostMapping
-    private ResponseEntity<Void> save(@RequestBody BrigadaDTO dto) throws Exception {
+    public ResponseEntity<Void> save(@RequestBody BrigadaDTO dto) throws Exception {
         Brigada entity = convertToEntity(dto);
         entity.setId(null);
         Brigada obj = service.save(entity);
@@ -63,7 +63,7 @@ public class BrigadaController {
     @Operation(summary = "Actualizar brigada", description = "Modifica los datos de una brigada existente.")
     @ApiResponse(responseCode = "200", description = "Brigada actualizada con éxito")
     @PutMapping("/{id}")
-    private ResponseEntity<BrigadaDTO> update(@PathVariable Long id, @RequestBody BrigadaDTO dto) throws Exception {
+    public ResponseEntity<BrigadaDTO> update(@PathVariable Long id, @RequestBody BrigadaDTO dto) throws Exception {
         Brigada entity = convertToEntity(dto);
         entity.setId(id);
         Brigada obj = service.update(id, entity);
@@ -73,7 +73,7 @@ public class BrigadaController {
     @Operation(summary = "Eliminar brigada", description = "Elimina una brigada por su identificador.")
     @ApiResponse(responseCode = "204", description = "Brigada eliminada con éxito")
     @DeleteMapping("/{id}")
-    private ResponseEntity<Void> delete(@PathVariable Long id) throws Exception {
+    public ResponseEntity<Void> delete(@PathVariable Long id) throws Exception {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }

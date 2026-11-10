@@ -3,6 +3,10 @@ package com.emergencia.controller;
 import com.emergencia.dto.ZonaRiesgoDTO;
 import com.emergencia.model.ZonaRiesgo;
 import com.emergencia.service.IZonaRiesgoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -15,44 +19,58 @@ import java.util.List;
 @RestController
 @RequestMapping("/v1/zonaRiesgo")
 @RequiredArgsConstructor
+@Tag(name = "Zonas de Riesgo", description = "Operaciones permitidas sobre la entidad ZonaRiesgo")
 public class ZonaRiesgoController {
     private final IZonaRiesgoService service;
 
     @Qualifier("ZonaRiesgoMapper")
     private final ModelMapper zonaRiesgoMapper;
 
+    @Operation(summary = "Listar zonas de riesgo", description = "Retorna todas las zonas de riesgo registradas.")
+    @ApiResponse(responseCode = "200", description = "Listado obtenido con éxito")
     @GetMapping
-    private ResponseEntity<List<ZonaRiesgoDTO>> findAll() throws Exception {
+    public ResponseEntity<List<ZonaRiesgoDTO>> findAll() throws Exception {
         List<ZonaRiesgoDTO> list = service.findAll().stream()
                 .map(zonaRiesgo -> zonaRiesgoMapper.map(zonaRiesgo, ZonaRiesgoDTO.class))
                 .toList();
         return ResponseEntity.ok(list); // 200
     }
 
+    @Operation(summary = "Obtener zona de riesgo por ID", description = "Busca y retorna los detalles de una zona de riesgo usando su identificador único.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Zona de riesgo encontrada con éxito"),
+            @ApiResponse(responseCode = "404", description = "La zona de riesgo solicitada no existe")
+    })
     @GetMapping("/{id}")
-    private ResponseEntity<ZonaRiesgoDTO> findById(@PathVariable Integer id) throws Exception {
+    public ResponseEntity<ZonaRiesgoDTO> findById(@PathVariable Integer id) throws Exception {
         ZonaRiesgo obj = service.findById(id);
         return ResponseEntity.ok(zonaRiesgoMapper.map(obj, ZonaRiesgoDTO.class)); // 200
     }
 
+    @Operation(summary = "Registrar zona de riesgo", description = "Crea una nueva zona de riesgo con su nivel de riesgo y ubicación.")
+    @ApiResponse(responseCode = "201", description = "Zona de riesgo creada con éxito")
     @PostMapping
-    private ResponseEntity<ZonaRiesgoDTO> save(@RequestBody ZonaRiesgoDTO dto) throws Exception {
+    public ResponseEntity<ZonaRiesgoDTO> save(@RequestBody ZonaRiesgoDTO dto) throws Exception {
         ZonaRiesgo zonaRiesgo = zonaRiesgoMapper.map(dto, ZonaRiesgo.class);
         zonaRiesgo.setIdZona(null);
         ZonaRiesgo obj = service.save(zonaRiesgo);
         return new ResponseEntity<>(zonaRiesgoMapper.map(obj, ZonaRiesgoDTO.class), HttpStatus.CREATED); // 201
     }
 
+    @Operation(summary = "Actualizar zona de riesgo", description = "Modifica los datos de una zona de riesgo existente.")
+    @ApiResponse(responseCode = "200", description = "Zona de riesgo actualizada con éxito")
     @PutMapping("/{id}")
-    private ResponseEntity<ZonaRiesgoDTO> update(@PathVariable Integer id, @RequestBody ZonaRiesgoDTO dto) throws Exception {
+    public ResponseEntity<ZonaRiesgoDTO> update(@PathVariable Integer id, @RequestBody ZonaRiesgoDTO dto) throws Exception {
         ZonaRiesgo zonaRiesgo = zonaRiesgoMapper.map(dto, ZonaRiesgo.class);
         zonaRiesgo.setIdZona(id);
         ZonaRiesgo obj = service.update(id, zonaRiesgo);
         return ResponseEntity.ok(zonaRiesgoMapper.map(obj, ZonaRiesgoDTO.class));
     }
 
+    @Operation(summary = "Eliminar zona de riesgo", description = "Elimina una zona de riesgo por su identificador.")
+    @ApiResponse(responseCode = "204", description = "Zona de riesgo eliminada con éxito")
     @DeleteMapping("/{id}")
-    private ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception{
+    public ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
         service.delete(id);
         return ResponseEntity.noContent().build(); // 204
     }

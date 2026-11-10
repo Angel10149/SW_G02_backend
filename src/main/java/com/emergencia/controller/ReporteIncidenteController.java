@@ -3,6 +3,10 @@ package com.emergencia.controller;
 import com.emergencia.dto.ReporteIncidenteDTO;
 import com.emergencia.model.ReporteIncidente;
 import com.emergencia.service.IReporteIncidenteService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -16,28 +20,38 @@ import java.util.List;
 @RestController
 @RequestMapping("/v1/reporteIncidente")
 @RequiredArgsConstructor
+@Tag(name = "Reportes de Incidente", description = "Operaciones permitidas sobre la entidad ReporteIncidente")
 public class ReporteIncidenteController {
     private final IReporteIncidenteService service;
 
     @Qualifier("ReporteIncidenteMapper")
     private final ModelMapper reporteIncidenteMapper;
 
+    @Operation(summary = "Listar reportes de incidente", description = "Retorna todos los reportes de incidentes registrados.")
+    @ApiResponse(responseCode = "200", description = "Listado obtenido con éxito")
     @GetMapping
-    private ResponseEntity<List<ReporteIncidenteDTO>> findAll() throws Exception {
+    public ResponseEntity<List<ReporteIncidenteDTO>> findAll() throws Exception {
         List<ReporteIncidenteDTO> list = service.findAll().stream()
                 .map(reporte -> reporteIncidenteMapper.map(reporte, ReporteIncidenteDTO.class))
                 .toList();
         return ResponseEntity.ok(list); // 200
     }
 
+    @Operation(summary = "Obtener reporte de incidente por ID", description = "Busca y retorna los detalles de un reporte de incidente usando su identificador único.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Reporte encontrado con éxito"),
+            @ApiResponse(responseCode = "404", description = "El reporte solicitado no existe")
+    })
     @GetMapping("/{id}")
-    private ResponseEntity<ReporteIncidenteDTO> findById(@PathVariable Integer id) throws Exception {
+    public ResponseEntity<ReporteIncidenteDTO> findById(@PathVariable Integer id) throws Exception {
         ReporteIncidente obj = service.findById(id);
         return ResponseEntity.ok(reporteIncidenteMapper.map(obj, ReporteIncidenteDTO.class)); // 200
     }
 
+    @Operation(summary = "Registrar reporte de incidente", description = "Permite registrar un nuevo reporte ciudadano de incidente.")
+    @ApiResponse(responseCode = "201", description = "Reporte creado con éxito")
     @PostMapping
-    private ResponseEntity<ReporteIncidenteDTO> save(@RequestBody ReporteIncidenteDTO dto) throws Exception {
+    public ResponseEntity<ReporteIncidenteDTO> save(@RequestBody ReporteIncidenteDTO dto) throws Exception {
         ReporteIncidente reporteIncidente = reporteIncidenteMapper.map(dto, ReporteIncidente.class);
         reporteIncidente.setId(null); // FIX: siempre crear un registro nuevo
         // FIX: el mapper copia null si el DTO no trae fecha/estado; se restauran los valores por defecto
@@ -51,8 +65,10 @@ public class ReporteIncidenteController {
         return new ResponseEntity<>(reporteIncidenteMapper.map(obj, ReporteIncidenteDTO.class), HttpStatus.CREATED); // 201
     }
 
+    @Operation(summary = "Actualizar reporte de incidente", description = "Modifica los datos o el estado de un reporte de incidente existente.")
+    @ApiResponse(responseCode = "200", description = "Reporte actualizado con éxito")
     @PutMapping("/{id}")
-    private ResponseEntity<ReporteIncidenteDTO> update(@PathVariable Integer id, @RequestBody ReporteIncidenteDTO dto) throws Exception {
+    public ResponseEntity<ReporteIncidenteDTO> update(@PathVariable Integer id, @RequestBody ReporteIncidenteDTO dto) throws Exception {
         ReporteIncidente reporteIncidente = reporteIncidenteMapper.map(dto, ReporteIncidente.class);
         reporteIncidente.setId(id); // FIX: actualizar el registro de la URL
         // FIX: si el DTO no trae fecha/estado se conservan los del registro existente
@@ -69,8 +85,10 @@ public class ReporteIncidenteController {
         return ResponseEntity.ok(reporteIncidenteMapper.map(obj, ReporteIncidenteDTO.class));
     }
 
+    @Operation(summary = "Eliminar reporte de incidente", description = "Elimina un reporte de incidente por su identificador.")
+    @ApiResponse(responseCode = "204", description = "Reporte eliminado con éxito")
     @DeleteMapping("/{id}")
-    private ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
+    public ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
         service.delete(id);
         return ResponseEntity.noContent().build(); // 204
     }

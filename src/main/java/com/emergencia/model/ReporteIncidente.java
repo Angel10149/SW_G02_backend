@@ -20,7 +20,7 @@ public class ReporteIncidente {
     @EqualsAndHashCode.Include
     private Integer id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "idZona", nullable = false)
     private ZonaRiesgo zona;
 

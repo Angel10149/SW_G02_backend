@@ -3,6 +3,10 @@ package com.emergencia.controller;
 import com.emergencia.dto.AlertaDTO;
 import com.emergencia.model.Alerta;
 import com.emergencia.service.IAlertaService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -15,44 +19,58 @@ import java.util.List;
 @RestController
 @RequestMapping("/v1/Alerta")
 @RequiredArgsConstructor
+@Tag(name = "Alertas", description = "Operaciones permitidas sobre la entidad Alerta")
 public class AlertaController {
     private final IAlertaService service;
 
     @Qualifier("AlertaMapper")
     private final ModelMapper alertaMapper;
 
+    @Operation(summary = "Listar alertas", description = "Retorna todas las alertas registradas.")
+    @ApiResponse(responseCode = "200", description = "Listado obtenido con éxito")
     @GetMapping
-    private ResponseEntity<List<AlertaDTO>> findAll() throws Exception {
+    public ResponseEntity<List<AlertaDTO>> findAll() throws Exception {
         List<AlertaDTO> list = service.findAll().stream()
                 .map(alerta -> alertaMapper.map(alerta, AlertaDTO.class))
                 .toList();
         return ResponseEntity.ok(list); // 200
     }
 
+    @Operation(summary = "Obtener alerta por ID", description = "Busca y retorna los detalles de una alerta usando su identificador único.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Alerta encontrada con éxito"),
+            @ApiResponse(responseCode = "404", description = "La alerta solicitada no existe")
+    })
     @GetMapping("/{id}")
-    private ResponseEntity<AlertaDTO> findById(@PathVariable Integer id) throws Exception {
+    public ResponseEntity<AlertaDTO> findById(@PathVariable Integer id) throws Exception {
         Alerta obj = service.findById(id);
         return ResponseEntity.ok(alertaMapper.map(obj, AlertaDTO.class)); // 200
     }
 
+    @Operation(summary = "Registrar alerta", description = "Crea una nueva alerta asociada a una zona y tipo de riesgo.")
+    @ApiResponse(responseCode = "201", description = "Alerta creada con éxito")
     @PostMapping
-    private ResponseEntity<AlertaDTO> save(@RequestBody AlertaDTO dto) throws Exception {
+    public ResponseEntity<AlertaDTO> save(@RequestBody AlertaDTO dto) throws Exception {
         Alerta alerta = alertaMapper.map(dto, Alerta.class);
         alerta.setIdAlerta(null);
         Alerta obj = service.save(alerta);
         return new ResponseEntity<>(alertaMapper.map(obj, AlertaDTO.class), HttpStatus.CREATED); // 201
     }
 
+    @Operation(summary = "Actualizar alerta", description = "Modifica los datos de una alerta existente.")
+    @ApiResponse(responseCode = "200", description = "Alerta actualizada con éxito")
     @PutMapping("/{id}")
-    private ResponseEntity<AlertaDTO> update(@PathVariable Integer id, @RequestBody AlertaDTO dto) throws Exception {
+    public ResponseEntity<AlertaDTO> update(@PathVariable Integer id, @RequestBody AlertaDTO dto) throws Exception {
         Alerta alerta = alertaMapper.map(dto, Alerta.class);
         alerta.setIdAlerta(id);
         Alerta obj = service.update(id, alerta);
         return ResponseEntity.ok(alertaMapper.map(obj, AlertaDTO.class));
     }
 
+    @Operation(summary = "Eliminar alerta", description = "Elimina una alerta por su identificador.")
+    @ApiResponse(responseCode = "204", description = "Alerta eliminada con éxito")
     @DeleteMapping("/{id}")
-    private ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception{
+    public ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
         service.delete(id);
         return ResponseEntity.noContent().build(); // 204
     }

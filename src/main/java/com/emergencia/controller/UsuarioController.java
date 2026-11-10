@@ -3,6 +3,10 @@ package com.emergencia.controller;
 import com.emergencia.dto.UsuarioDTO;
 import com.emergencia.model.Usuario;
 import com.emergencia.service.IUsuarioService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -17,46 +21,64 @@ import java.util.List;
 @RestController
 @RequestMapping("/v1/usuario")
 @RequiredArgsConstructor
+@Tag(name = "Usuarios", description = "Operaciones permitidas sobre la entidad Usuario")
 public class UsuarioController {
     private final IUsuarioService service;
 
     @Qualifier("UsuarioMapper")
     private final ModelMapper modelMapper;
 
+    @Operation(summary = "Listar usuarios", description = "Retorna todos los usuarios registrados.")
+    @ApiResponse(responseCode = "200", description = "Listado obtenido con éxito")
     @GetMapping
-    private ResponseEntity<List<UsuarioDTO>> findAll() throws  Exception{
+    public ResponseEntity<List<UsuarioDTO>> findAll() throws Exception {
         List<UsuarioDTO> list = service.findAll().stream().map(this::convertToDTO).toList();
         return ResponseEntity.ok(list); // 200
     }
 
+    @Operation(summary = "Obtener usuario por ID", description = "Busca y retorna los detalles de un usuario usando su identificador único.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Usuario encontrado con éxito"),
+            @ApiResponse(responseCode = "404", description = "El usuario solicitado no existe")
+    })
     @GetMapping("/{id}")
-    private ResponseEntity<UsuarioDTO> findById(@PathVariable Integer id) throws  Exception{
+    public ResponseEntity<UsuarioDTO> findById(@PathVariable Integer id) throws Exception {
         Usuario obj = service.findById(id);
         return ResponseEntity.ok(convertToDTO(obj)); // 200
     }
 
+    @Operation(summary = "Registrar usuario", description = "Crea un nuevo usuario con su rol asignado.")
+    @ApiResponse(responseCode = "201", description = "Usuario creado con éxito")
     @PostMapping
-    private ResponseEntity<Void> save(@Valid @RequestBody UsuarioDTO dto) throws Exception{
-        Usuario obj = service.save(convertToEntity(dto));
+    public ResponseEntity<Void> save(@Valid @RequestBody UsuarioDTO dto) throws Exception {
+        Usuario entity = convertToEntity(dto);
+        entity.setIdUsuario(null);
+        Usuario obj = service.save(entity);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
                 .buildAndExpand(obj.getIdUsuario())
                 .toUri();
         return ResponseEntity.created(location).build();
     }
 
+    @Operation(summary = "Actualizar usuario", description = "Modifica los datos de un usuario existente.")
+    @ApiResponse(responseCode = "200", description = "Usuario actualizado con éxito")
     @PutMapping("/{id}")
-    private ResponseEntity<UsuarioDTO> update(@Valid @PathVariable Integer id, @RequestBody UsuarioDTO dto) throws Exception{
-        Usuario obj = service.update(id, convertToEntity(dto));
+    public ResponseEntity<UsuarioDTO> update(@PathVariable Integer id, @Valid @RequestBody UsuarioDTO dto) throws Exception {
+        Usuario entity = convertToEntity(dto);
+        entity.setIdUsuario(id);
+        Usuario obj = service.update(id, entity);
         return ResponseEntity.ok(convertToDTO(obj)); // 200
     }
 
+    @Operation(summary = "Eliminar usuario", description = "Elimina un usuario por su identificador.")
+    @ApiResponse(responseCode = "204", description = "Usuario eliminado con éxito")
     @DeleteMapping("/{id}")
-    private ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception{
+    public ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
         service.delete(id);
         return ResponseEntity.noContent().build(); // 204
     }
 
-    private Usuario convertToEntity(UsuarioDTO dto) throws Exception{
+    private Usuario convertToEntity(UsuarioDTO dto) throws Exception {
         return modelMapper.map(dto, Usuario.class);
     }
 

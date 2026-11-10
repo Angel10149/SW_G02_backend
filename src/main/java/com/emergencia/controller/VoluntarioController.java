@@ -31,7 +31,7 @@ public class VoluntarioController {
     @Operation(summary = "Listar voluntarios", description = "Retorna todos los voluntarios registrados.")
     @ApiResponse(responseCode = "200", description = "Listado obtenido con éxito")
     @GetMapping
-    private ResponseEntity<List<VoluntarioDTO>> findAll() throws Exception {
+    public ResponseEntity<List<VoluntarioDTO>> findAll() throws Exception {
         List<VoluntarioDTO> list = service.findAll().stream().map(this::convertToDTO).toList();
         return ResponseEntity.ok(list); // 200
     }
@@ -42,7 +42,7 @@ public class VoluntarioController {
             @ApiResponse(responseCode = "404", description = "El voluntario solicitado no existe")
     })
     @GetMapping("/{id}")
-    private ResponseEntity<VoluntarioDTO> findById(@PathVariable Long id) throws Exception {
+    public ResponseEntity<VoluntarioDTO> findById(@PathVariable Long id) throws Exception {
         Voluntario obj = service.findById(id);
         return ResponseEntity.ok(convertToDTO(obj)); // 200
     }
@@ -50,7 +50,7 @@ public class VoluntarioController {
     @Operation(summary = "Registrar voluntario", description = "Crea un nuevo voluntario asignado a una brigada.")
     @ApiResponse(responseCode = "201", description = "Voluntario creado con éxito")
     @PostMapping
-    private ResponseEntity<Void> save(@RequestBody VoluntarioDTO dto) throws Exception {
+    public ResponseEntity<Void> save(@RequestBody VoluntarioDTO dto) throws Exception {
         Voluntario entity = convertToEntity(dto);
         entity.setId(null);
         Voluntario obj = service.save(entity);
@@ -63,7 +63,7 @@ public class VoluntarioController {
     @Operation(summary = "Actualizar voluntario", description = "Modifica los datos de un voluntario existente.")
     @ApiResponse(responseCode = "200", description = "Voluntario actualizado con éxito")
     @PutMapping("/{id}")
-    private ResponseEntity<VoluntarioDTO> update(@PathVariable Long id, @RequestBody VoluntarioDTO dto) throws Exception {
+    public ResponseEntity<VoluntarioDTO> update(@PathVariable Long id, @RequestBody VoluntarioDTO dto) throws Exception {
         Voluntario entity = convertToEntity(dto);
         entity.setId(id);
         Voluntario obj = service.update(id, entity);
@@ -73,7 +73,7 @@ public class VoluntarioController {
     @Operation(summary = "Eliminar voluntario", description = "Elimina un voluntario por su identificador.")
     @ApiResponse(responseCode = "204", description = "Voluntario eliminado con éxito")
     @DeleteMapping("/{id}")
-    private ResponseEntity<Void> delete(@PathVariable Long id) throws Exception {
+    public ResponseEntity<Void> delete(@PathVariable Long id) throws Exception {
         service.delete(id);
         return ResponseEntity.noContent().build(); // 204
     }
