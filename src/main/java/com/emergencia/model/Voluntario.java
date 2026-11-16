@@ -32,7 +32,7 @@ public class Voluntario {
     @Column(length = 20)
     private String telefono;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "id_brigada", nullable = false, foreignKey = @ForeignKey(name = "FK_VOLUNTARIO_BRIGADA"))
     private Brigada brigada;
 }

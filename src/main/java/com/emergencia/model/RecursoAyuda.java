@@ -19,7 +19,7 @@ public class RecursoAyuda {
     @EqualsAndHashCode.Include
     private Integer idRecursoAyuda;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "idPuntoAyuda", nullable = false, foreignKey = @ForeignKey(name = "FK_RECURSO_AYUDA_PUNTOAYUDA"))
     private PuntoAyuda puntoAyuda;
 

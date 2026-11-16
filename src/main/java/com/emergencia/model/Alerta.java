@@ -22,19 +22,19 @@ public class Alerta {
     @EqualsAndHashCode.Include
     private Integer idAlerta;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "idZona", nullable = false, foreignKey = @ForeignKey(name = "FK_ALERTA_ZONARIESGO"))
     private ZonaRiesgo zonaRiesgo;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "id_tipo_riesgo", nullable = false, foreignKey = @ForeignKey(name = "FK_TIPO_RIESGO"))
     private TipoRiesgo tipoRiesgo;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "idUsuario", nullable = false, foreignKey = @ForeignKey(name = "FK_ALERTA_USUARIO"))
     private Usuario usuario;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "idNivel", nullable = false, foreignKey = @ForeignKey(name = "FK_ALERTA_NIVEL"))
     private Nivel nivel;
 

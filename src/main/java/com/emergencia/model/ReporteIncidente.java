@@ -21,7 +21,7 @@ public class ReporteIncidente {
     @EqualsAndHashCode.Include
     private Integer id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "idZona", nullable = false, foreignKey = @ForeignKey(name = "FK_REPORTE_INCIDENTE_ZONARIESGO"))
     private ZonaRiesgo zona;
 

@@ -26,7 +26,7 @@ public class Brigada {
     @Column(nullable = false, length = 50)
     private String tipo;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "idZona", nullable = false, foreignKey = @ForeignKey(name = "FK_BRIGADA_ZONARIESGO"))
     private ZonaRiesgo zona;
 }
