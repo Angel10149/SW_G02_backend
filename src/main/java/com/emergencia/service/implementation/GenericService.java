@@ -1,5 +1,6 @@
 package com.emergencia.service.implementation;
 
+import com.emergencia.exception.ModelNotFoundException;
 import com.emergencia.repository.IGenericRepository;
 import com.emergencia.service.IGenericService;
 import org.springframework.data.domain.Page;
@@ -17,7 +18,7 @@ public abstract class GenericService<T,ID> implements IGenericService<T, ID> {
 
     @Override
     public T update(ID id, T t) throws Exception {
-        getRepo().findById(id).orElseThrow(() -> new Exception("No such id : " + id));
+        getRepo().findById(id).orElseThrow(() -> new ModelNotFoundException("ID no encontrado: " + id));
         return getRepo().save(t);
     }
 
@@ -28,11 +29,12 @@ public abstract class GenericService<T,ID> implements IGenericService<T, ID> {
 
     @Override
     public T findById(ID id) throws Exception {
-        return getRepo().findById(id).orElse(null);
+        return getRepo().findById(id).orElseThrow(() -> new ModelNotFoundException("ID no encontrado: " + id));
     }
 
     @Override
     public void delete(ID id) throws Exception {
+        getRepo().findById(id).orElseThrow(() -> new ModelNotFoundException("ID no encontrado: " + id));
         getRepo().deleteById(id);
     }
 
