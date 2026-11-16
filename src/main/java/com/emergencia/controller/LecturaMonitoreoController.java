@@ -11,6 +11,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -35,6 +37,15 @@ public class LecturaMonitoreoController {
                 .map(lectura -> lecturaMonitoreoMapper.map(lectura, LecturaMonitoreoDTO.class))
                 .toList();
         return ResponseEntity.ok(list); // 200
+    }
+
+    @Operation(summary = "Listar lecturas de monitoreo paginadas", description = "Retorna una página de lecturas de monitoreo según los parámetros de paginación.")
+    @ApiResponse(responseCode = "200", description = "Página obtenida con éxito")
+    @GetMapping("/pageable")
+    public ResponseEntity<Page<LecturaMonitoreoDTO>> listPage(Pageable pageable) throws Exception {
+        Page<LecturaMonitoreoDTO> page = service.listPage(pageable)
+                .map(lectura -> lecturaMonitoreoMapper.map(lectura, LecturaMonitoreoDTO.class));
+        return ResponseEntity.ok(page);
     }
 
     @Operation(summary = "Obtener lectura de monitoreo por ID", description = "Busca y retorna los detalles de una lectura de monitoreo usando su identificador único.")

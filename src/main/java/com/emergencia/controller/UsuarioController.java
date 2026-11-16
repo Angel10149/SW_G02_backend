@@ -11,6 +11,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -34,6 +36,14 @@ public class UsuarioController {
     public ResponseEntity<List<UsuarioDTO>> findAll() throws Exception {
         List<UsuarioDTO> list = service.findAll().stream().map(this::convertToDTO).toList();
         return ResponseEntity.ok(list); // 200
+    }
+
+    @Operation(summary = "Listar usuarios paginados", description = "Retorna una página de usuarios según los parámetros de paginación.")
+    @ApiResponse(responseCode = "200", description = "Página obtenida con éxito")
+    @GetMapping("/pageable")
+    public ResponseEntity<Page<UsuarioDTO>> listPage(Pageable pageable) throws Exception {
+        Page<UsuarioDTO> page = service.listPage(pageable).map(this::convertToDTO);
+        return ResponseEntity.ok(page);
     }
 
     @Operation(summary = "Obtener usuario por ID", description = "Busca y retorna los detalles de un usuario usando su identificador único.")

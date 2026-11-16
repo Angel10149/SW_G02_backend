@@ -11,6 +11,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -35,6 +37,15 @@ public class PuntoAyudaController {
                 .map(punto -> puntoAyudaMapper.map(punto, PuntoAyudaDTO.class))
                 .toList();
         return ResponseEntity.ok(list); // 200
+    }
+
+    @Operation(summary = "Listar puntos de ayuda paginados", description = "Retorna una página de puntos de ayuda según los parámetros de paginación.")
+    @ApiResponse(responseCode = "200", description = "Página obtenida con éxito")
+    @GetMapping("/pageable")
+    public ResponseEntity<Page<PuntoAyudaDTO>> listPage(Pageable pageable) throws Exception {
+        Page<PuntoAyudaDTO> page = service.listPage(pageable)
+                .map(punto -> puntoAyudaMapper.map(punto, PuntoAyudaDTO.class));
+        return ResponseEntity.ok(page);
     }
 
     @Operation(summary = "Obtener punto de ayuda por ID", description = "Busca y retorna los detalles de un punto de ayuda usando su identificador único.")
