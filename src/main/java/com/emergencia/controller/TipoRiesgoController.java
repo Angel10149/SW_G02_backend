@@ -3,9 +3,12 @@ package com.emergencia.controller;
 import com.emergencia.dto.TipoRiesgoDTO;
 import com.emergencia.model.TipoRiesgo;
 import com.emergencia.service.ITipoRiesgoService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,37 +26,44 @@ public class TipoRiesgoController {
     private final ModelMapper tipoRiesgoMapper;
 
     @GetMapping
-    private ResponseEntity<List<TipoRiesgoDTO>> findAll() throws Exception {
+    public ResponseEntity<List<TipoRiesgoDTO>> findAll() throws Exception {
         List<TipoRiesgoDTO> list = service.findAll().stream()
                 .map(tipoRiesgo -> tipoRiesgoMapper.map(tipoRiesgo, TipoRiesgoDTO.class))
                 .toList();
         return ResponseEntity.ok(list); // 200
     }
 
+    @GetMapping("/pageable")
+    public ResponseEntity<Page<TipoRiesgoDTO>> listPage(Pageable pageable) throws Exception {
+        Page<TipoRiesgoDTO> page = service.listPage(pageable)
+                .map(tipoRiesgo -> tipoRiesgoMapper.map(tipoRiesgo, TipoRiesgoDTO.class));
+        return ResponseEntity.ok(page);
+    }
+
     @GetMapping("/{id}")
-    private ResponseEntity<TipoRiesgoDTO> findById(@PathVariable Integer id) throws Exception {
+    public ResponseEntity<TipoRiesgoDTO> findById(@PathVariable Integer id) throws Exception {
         TipoRiesgo obj = service.findById(id);
         return ResponseEntity.ok(tipoRiesgoMapper.map(obj, TipoRiesgoDTO.class)); // 200
     }
 
     @PostMapping
-    private ResponseEntity<TipoRiesgoDTO> save(@RequestBody TipoRiesgoDTO dto) throws Exception {
+    public ResponseEntity<TipoRiesgoDTO> save(@Valid @RequestBody TipoRiesgoDTO dto) throws Exception {
         TipoRiesgo tipoRiesgo = tipoRiesgoMapper.map(dto, TipoRiesgo.class);
-        tipoRiesgo.setId(null); // FIX: siempre crear un registro nuevo
+        tipoRiesgo.setId(null);
         TipoRiesgo obj = service.save(tipoRiesgo);
         return new ResponseEntity<>(tipoRiesgoMapper.map(obj, TipoRiesgoDTO.class), HttpStatus.CREATED); // 201
     }
 
     @PutMapping("/{id}")
-    private ResponseEntity<TipoRiesgoDTO> update(@PathVariable Integer id, @RequestBody TipoRiesgoDTO dto) throws Exception {
+    public ResponseEntity<TipoRiesgoDTO> update(@PathVariable Integer id, @Valid @RequestBody TipoRiesgoDTO dto) throws Exception {
         TipoRiesgo tipoRiesgo = tipoRiesgoMapper.map(dto, TipoRiesgo.class);
-        tipoRiesgo.setId(id); // FIX: actualizar el registro de la URL
+        tipoRiesgo.setId(id);
         TipoRiesgo obj = service.update(id, tipoRiesgo);
         return ResponseEntity.ok(tipoRiesgoMapper.map(obj, TipoRiesgoDTO.class));
     }
 
     @DeleteMapping("/{id}")
-    private ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
+    public ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
         service.delete(id);
         return ResponseEntity.noContent().build(); // 204
     }

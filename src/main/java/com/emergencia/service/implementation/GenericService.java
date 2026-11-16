@@ -2,6 +2,8 @@ package com.emergencia.service.implementation;
 
 import com.emergencia.repository.IGenericRepository;
 import com.emergencia.service.IGenericService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -31,6 +33,11 @@ public abstract class GenericService<T,ID> implements IGenericService<T, ID> {
 
     @Override
     public void delete(ID id) throws Exception {
-            getRepo().deleteById(id);
+        getRepo().deleteById(id);
+    }
+
+    @Override
+    public Page<T> listPage(Pageable pageable) throws Exception {
+        return getRepo().findAll(pageable);
     }
 }
