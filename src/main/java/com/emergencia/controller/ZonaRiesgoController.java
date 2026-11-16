@@ -7,9 +7,12 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -36,6 +39,15 @@ public class ZonaRiesgoController {
         return ResponseEntity.ok(list); // 200
     }
 
+    @Operation(summary = "Listar zonas de riesgo paginadas", description = "Retorna una página de zonas de riesgo según los parámetros de paginación.")
+    @ApiResponse(responseCode = "200", description = "Página obtenida con éxito")
+    @GetMapping("/pageable")
+    public ResponseEntity<Page<ZonaRiesgoDTO>> listPage(Pageable pageable) throws Exception {
+        Page<ZonaRiesgoDTO> page = service.listPage(pageable)
+                .map(zonaRiesgo -> zonaRiesgoMapper.map(zonaRiesgo, ZonaRiesgoDTO.class));
+        return ResponseEntity.ok(page);
+    }
+
     @Operation(summary = "Obtener zona de riesgo por ID", description = "Busca y retorna los detalles de una zona de riesgo usando su identificador único.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Zona de riesgo encontrada con éxito"),
@@ -50,7 +62,7 @@ public class ZonaRiesgoController {
     @Operation(summary = "Registrar zona de riesgo", description = "Crea una nueva zona de riesgo con su nivel de riesgo y ubicación.")
     @ApiResponse(responseCode = "201", description = "Zona de riesgo creada con éxito")
     @PostMapping
-    public ResponseEntity<ZonaRiesgoDTO> save(@RequestBody ZonaRiesgoDTO dto) throws Exception {
+    public ResponseEntity<ZonaRiesgoDTO> save(@Valid @RequestBody ZonaRiesgoDTO dto) throws Exception {
         ZonaRiesgo zonaRiesgo = zonaRiesgoMapper.map(dto, ZonaRiesgo.class);
         zonaRiesgo.setIdZona(null);
         ZonaRiesgo obj = service.save(zonaRiesgo);
@@ -60,7 +72,7 @@ public class ZonaRiesgoController {
     @Operation(summary = "Actualizar zona de riesgo", description = "Modifica los datos de una zona de riesgo existente.")
     @ApiResponse(responseCode = "200", description = "Zona de riesgo actualizada con éxito")
     @PutMapping("/{id}")
-    public ResponseEntity<ZonaRiesgoDTO> update(@PathVariable Integer id, @RequestBody ZonaRiesgoDTO dto) throws Exception {
+    public ResponseEntity<ZonaRiesgoDTO> update(@PathVariable Integer id, @Valid @RequestBody ZonaRiesgoDTO dto) throws Exception {
         ZonaRiesgo zonaRiesgo = zonaRiesgoMapper.map(dto, ZonaRiesgo.class);
         zonaRiesgo.setIdZona(id);
         ZonaRiesgo obj = service.update(id, zonaRiesgo);
