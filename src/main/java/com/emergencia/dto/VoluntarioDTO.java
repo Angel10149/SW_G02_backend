@@ -1,6 +1,10 @@
 package com.emergencia.dto;
 
 import com.emergencia.model.Brigada;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,13 +16,22 @@ public class VoluntarioDTO {
 
     private Long id;
 
+    @NotBlank(message = "El nombre del voluntario es obligatorio")
+    @Size(min = 2, max = 80, message = "El nombre debe tener entre 2 y 80 caracteres")
     private String nombre;
 
+    @NotBlank(message = "El apellido del voluntario es obligatorio")
+    @Size(min = 2, max = 80, message = "El apellido debe tener entre 2 y 80 caracteres")
     private String apellido;
 
+    @NotBlank(message = "El documento de identidad es obligatorio")
+    @Size(min = 8, max = 20, message = "El documento debe tener entre 8 y 20 caracteres")
     private String documento;
 
+    @Pattern(regexp = "^[0-9+()\\-\\s]*$", message = "El teléfono solo debe contener números o caracteres válidos (+, -, espacios)")
+    @Size(max = 20, message = "El teléfono no debe superar los 20 caracteres")
     private String telefono;
 
+    @NotNull(message = "La brigada asignada es obligatoria")
     private Brigada brigada;
 }
