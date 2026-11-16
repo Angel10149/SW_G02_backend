@@ -1,4 +1,5 @@
 package com.emergencia.model;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -18,16 +19,16 @@ public class RecursoAyuda {
     @EqualsAndHashCode.Include
     private Integer idRecursoAyuda;
 
-    @ManyToOne // FK
-    @JoinColumn(name="idPuntoAyuda", nullable = false, foreignKey = @ForeignKey( name="FK_RECURSO_AYUDA_PUNTOAYUDA"))
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "idPuntoAyuda", nullable = false, foreignKey = @ForeignKey(name = "FK_RECURSO_AYUDA_PUNTOAYUDA"))
     private PuntoAyuda puntoAyuda;
 
     @Column(nullable = false, length = 100)
     private String nombre;
 
     @Column(nullable = false)
-    private int cantidad;
+    private Integer cantidad;
 
-    @Column(nullable = false,length = 20)
+    @Column(nullable = false, length = 20)
     private String unidadMedida;
 }

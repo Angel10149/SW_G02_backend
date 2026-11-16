@@ -127,6 +127,7 @@ public class MapperConfig {
 
         // ESCRITURA POST PUT - Alerta
         mapper.createTypeMap(AlertaDTO.class, Alerta.class)
+                .addMapping(AlertaDTO::getIdAlerta, Alerta::setIdAlerta)
                 .addMapping(AlertaDTO::getZonaRiesgo, Alerta::setZonaRiesgo)
                 .addMapping(AlertaDTO::getTipoRiesgo, Alerta::setTipoRiesgo)
                 .addMapping(AlertaDTO::getUsuario, Alerta::setUsuario)
@@ -137,6 +138,7 @@ public class MapperConfig {
 
         // LECTURA GET - Alerta
         mapper.createTypeMap(Alerta.class, AlertaDTO.class)
+                .addMapping(Alerta::getIdAlerta, AlertaDTO::setIdAlerta)
                 .addMapping(Alerta::getZonaRiesgo, AlertaDTO::setZonaRiesgo)
                 .addMapping(Alerta::getTipoRiesgo, AlertaDTO::setTipoRiesgo)
                 .addMapping(Alerta::getUsuario, AlertaDTO::setUsuario)

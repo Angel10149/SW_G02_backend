@@ -5,6 +5,9 @@ import com.emergencia.model.TipoRiesgo;
 import com.emergencia.model.Usuario;
 import com.emergencia.model.ZonaRiesgo;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -18,16 +21,23 @@ public class AlertaDTO {
 
     private Integer idAlerta;
 
+    @NotNull(message = "La zona de riesgo es obligatoria")
     private ZonaRiesgo zonaRiesgo;
 
+    @NotNull(message = "El tipo de riesgo es obligatorio")
     private TipoRiesgo tipoRiesgo;
 
+    @NotNull(message = "El usuario emisor es obligatorio")
     private Usuario usuario;
 
+    @NotNull(message = "El nivel de alerta es obligatorio")
     private Nivel nivel;
 
+    @NotBlank(message = "La descripción es obligatoria")
+    @Size(min = 5, max = 500, message = "La descripción debe tener entre 5 y 500 caracteres")
     private String descripcion;
 
+    @NotNull(message = "La fecha de emisión es obligatoria")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime fechaEmision;
 
