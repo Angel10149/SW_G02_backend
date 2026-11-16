@@ -30,7 +30,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/v1/auth/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/v1/Alerta", "/v1/Alerta/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/v1/alerta", "/v1/alerta/**", "/v1/Alerta", "/v1/Alerta/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/v1/zonaRiesgo", "/v1/zonaRiesgo/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/v1/puntoAyuda", "/v1/puntoAyuda/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v1/reporteIncidente").permitAll()
