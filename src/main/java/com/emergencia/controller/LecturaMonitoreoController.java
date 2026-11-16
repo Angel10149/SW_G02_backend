@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -50,7 +51,7 @@ public class LecturaMonitoreoController {
     @Operation(summary = "Registrar lectura de monitoreo", description = "Registra una nueva lectura de una estación de monitoreo.")
     @ApiResponse(responseCode = "201", description = "Lectura creada con éxito")
     @PostMapping
-    public ResponseEntity<LecturaMonitoreoDTO> save(@RequestBody LecturaMonitoreoDTO dto) throws Exception {
+    public ResponseEntity<LecturaMonitoreoDTO> save(@Valid @RequestBody LecturaMonitoreoDTO dto) throws Exception {
         LecturaMonitoreo lecturaMonitoreo = lecturaMonitoreoMapper.map(dto, LecturaMonitoreo.class);
         lecturaMonitoreo.setIdEstacion(null);
         LecturaMonitoreo obj = service.save(lecturaMonitoreo);
@@ -60,7 +61,7 @@ public class LecturaMonitoreoController {
     @Operation(summary = "Actualizar lectura de monitoreo", description = "Modifica los datos de una lectura de monitoreo existente.")
     @ApiResponse(responseCode = "200", description = "Lectura actualizada con éxito")
     @PutMapping("/{id}")
-    public ResponseEntity<LecturaMonitoreoDTO> update(@PathVariable Integer id, @RequestBody LecturaMonitoreoDTO dto) throws Exception {
+    public ResponseEntity<LecturaMonitoreoDTO> update(@PathVariable Integer id, @Valid @RequestBody LecturaMonitoreoDTO dto) throws Exception {
         LecturaMonitoreo lecturaMonitoreo = lecturaMonitoreoMapper.map(dto, LecturaMonitoreo.class);
         lecturaMonitoreo.setIdEstacion(id);
         LecturaMonitoreo obj = service.update(id, lecturaMonitoreo);

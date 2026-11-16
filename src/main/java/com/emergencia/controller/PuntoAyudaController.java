@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -50,7 +51,7 @@ public class PuntoAyudaController {
     @Operation(summary = "Registrar punto de ayuda", description = "Crea un nuevo punto de ayuda asociado a una zona de riesgo.")
     @ApiResponse(responseCode = "201", description = "Punto de ayuda creado con éxito")
     @PostMapping
-    public ResponseEntity<PuntoAyudaDTO> save(@RequestBody PuntoAyudaDTO dto) throws Exception {
+    public ResponseEntity<PuntoAyudaDTO> save(@Valid @RequestBody PuntoAyudaDTO dto) throws Exception {
         PuntoAyuda puntoAyuda = puntoAyudaMapper.map(dto, PuntoAyuda.class);
         puntoAyuda.setIdPuntoAyuda(null);
         PuntoAyuda obj = service.save(puntoAyuda);
@@ -60,7 +61,7 @@ public class PuntoAyudaController {
     @Operation(summary = "Actualizar punto de ayuda", description = "Modifica los datos de un punto de ayuda existente.")
     @ApiResponse(responseCode = "200", description = "Punto de ayuda actualizado con éxito")
     @PutMapping("/{id}")
-    public ResponseEntity<PuntoAyudaDTO> update(@PathVariable Integer id, @RequestBody PuntoAyudaDTO dto) throws Exception {
+    public ResponseEntity<PuntoAyudaDTO> update(@PathVariable Integer id, @Valid @RequestBody PuntoAyudaDTO dto) throws Exception {
         PuntoAyuda puntoAyuda = puntoAyudaMapper.map(dto, PuntoAyuda.class);
         puntoAyuda.setIdPuntoAyuda(id);
         PuntoAyuda obj = service.update(id, puntoAyuda);

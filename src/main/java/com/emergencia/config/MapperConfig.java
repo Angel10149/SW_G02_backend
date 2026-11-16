@@ -19,6 +19,7 @@ public class MapperConfig {
 
         // ESCRITURA POST PUT
         mapper.createTypeMap(UsuarioDTO.class, Usuario.class)
+                .addMapping(UsuarioDTO::getIdUsuario, Usuario::setIdUsuario)
                 .addMapping(UsuarioDTO::getUserName, Usuario::setUserName)
                 .addMapping(UsuarioDTO::getPassword, Usuario::setPassword)
                 .addMapping(UsuarioDTO::getRol, Usuario::setRol)
@@ -28,6 +29,7 @@ public class MapperConfig {
 
         // LECTURA GET
         mapper.createTypeMap(Usuario.class, UsuarioDTO.class)
+                .addMapping(Usuario::getIdUsuario, UsuarioDTO::setIdUsuario)
                 .addMapping(Usuario::getUserName, UsuarioDTO::setUserName)
                 .addMapping(Usuario::getPassword, UsuarioDTO::setPassword)
                 .addMapping(Usuario::getRol, UsuarioDTO::setRol)
