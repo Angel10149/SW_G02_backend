@@ -15,13 +15,14 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class ReporteIncidente {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
     private Integer id;
 
-    @ManyToOne
-    @JoinColumn(name = "idZona", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "idZona", nullable = false, foreignKey = @ForeignKey(name = "FK_REPORTE_INCIDENTE_ZONARIESGO"))
     private ZonaRiesgo zona;
 
     @Column(nullable = false, length = 80)
@@ -44,4 +45,14 @@ public class ReporteIncidente {
 
     @Column(nullable = false, length = 20)
     private String estado = "PENDIENTE";
+
+    @PrePersist
+    public void prePersist() {
+        if (this.fecha == null) {
+            this.fecha = LocalDateTime.now();
+        }
+        if (this.estado == null || this.estado.isBlank()) {
+            this.estado = "PENDIENTE";
+        }
+    }
 }

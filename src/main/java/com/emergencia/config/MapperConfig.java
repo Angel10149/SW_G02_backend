@@ -44,12 +44,14 @@ public class MapperConfig {
 
         // ESCRITURA POST PUT - Brigada
         mapper.createTypeMap(BrigadaDTO.class, Brigada.class)
+                .addMapping(BrigadaDTO::getId, Brigada::setId)
                 .addMapping(BrigadaDTO::getNombre, Brigada::setNombre)
                 .addMapping(BrigadaDTO::getTipo, Brigada::setTipo)
                 .addMapping(BrigadaDTO::getZona, Brigada::setZona);
 
         // LECTURA GET - Brigada
         mapper.createTypeMap(Brigada.class, BrigadaDTO.class)
+                .addMapping(Brigada::getId, BrigadaDTO::setId)
                 .addMapping(Brigada::getNombre, BrigadaDTO::setNombre)
                 .addMapping(Brigada::getTipo, BrigadaDTO::setTipo)
                 .addMapping(Brigada::getZona, BrigadaDTO::setZona);
@@ -61,6 +63,7 @@ public class MapperConfig {
 
         // ESCRITURA POST PUT - Voluntario
         mapper.createTypeMap(VoluntarioDTO.class, Voluntario.class)
+                .addMapping(VoluntarioDTO::getId, Voluntario::setId)
                 .addMapping(VoluntarioDTO::getNombre, Voluntario::setNombre)
                 .addMapping(VoluntarioDTO::getApellido, Voluntario::setApellido)
                 .addMapping(VoluntarioDTO::getDocumento, Voluntario::setDocumento)
@@ -69,6 +72,7 @@ public class MapperConfig {
 
         // LECTURA GET - Voluntario
         mapper.createTypeMap(Voluntario.class, VoluntarioDTO.class)
+                .addMapping(Voluntario::getId, VoluntarioDTO::setId)
                 .addMapping(Voluntario::getNombre, VoluntarioDTO::setNombre)
                 .addMapping(Voluntario::getApellido, VoluntarioDTO::setApellido)
                 .addMapping(Voluntario::getDocumento, VoluntarioDTO::setDocumento)
@@ -83,6 +87,7 @@ public class MapperConfig {
 
         // ESCRITURA POST PUT - ReporteIncidente
         mapper.createTypeMap(ReporteIncidenteDTO.class, ReporteIncidente.class)
+                .addMapping(ReporteIncidenteDTO::getId, ReporteIncidente::setId)
                 .addMapping(ReporteIncidenteDTO::getZona, ReporteIncidente::setZona)
                 .addMapping(ReporteIncidenteDTO::getNombreCiudadano, ReporteIncidente::setNombreCiudadano)
                 .addMapping(ReporteIncidenteDTO::getApellidoCiudadano, ReporteIncidente::setApellidoCiudadano)
@@ -94,6 +99,7 @@ public class MapperConfig {
 
         // LECTURA GET - ReporteIncidente
         mapper.createTypeMap(ReporteIncidente.class, ReporteIncidenteDTO.class)
+                .addMapping(ReporteIncidente::getId, ReporteIncidenteDTO::setId)
                 .addMapping(ReporteIncidente::getZona, ReporteIncidenteDTO::setZona)
                 .addMapping(ReporteIncidente::getNombreCiudadano, ReporteIncidenteDTO::setNombreCiudadano)
                 .addMapping(ReporteIncidente::getApellidoCiudadano, ReporteIncidenteDTO::setApellidoCiudadano)
@@ -111,11 +117,13 @@ public class MapperConfig {
 
         // ESCRITURA POST PUT - TipoRiesgo
         mapper.createTypeMap(TipoRiesgoDTO.class, TipoRiesgo.class)
+                .addMapping(TipoRiesgoDTO::getId, TipoRiesgo::setId)
                 .addMapping(TipoRiesgoDTO::getNombre, TipoRiesgo::setNombre)
                 .addMapping(TipoRiesgoDTO::getDescripcion, TipoRiesgo::setDescripcion);
 
         // LECTURA GET - TipoRiesgo
         mapper.createTypeMap(TipoRiesgo.class, TipoRiesgoDTO.class)
+                .addMapping(TipoRiesgo::getId, TipoRiesgoDTO::setId)
                 .addMapping(TipoRiesgo::getNombre, TipoRiesgoDTO::setNombre)
                 .addMapping(TipoRiesgo::getDescripcion, TipoRiesgoDTO::setDescripcion);
         return mapper;

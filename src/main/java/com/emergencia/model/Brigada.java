@@ -23,10 +23,10 @@ public class Brigada {
     @Column(nullable = false, length = 100)
     private String nombre;
 
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 50)
     private String tipo;
 
-    @ManyToOne
-    @JoinColumn(name = "idZona", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "idZona", nullable = false, foreignKey = @ForeignKey(name = "FK_BRIGADA_ZONARIESGO"))
     private ZonaRiesgo zona;
 }

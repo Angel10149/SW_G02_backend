@@ -1,9 +1,6 @@
 package com.emergencia.model;
 
 import jakarta.persistence.*;
-//import jakarta.validation.constraints.NotBlank;
-//import jakarta.validation.constraints.NotNull;
-//import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -35,7 +32,7 @@ public class Voluntario {
     @Column(length = 20)
     private String telefono;
 
-    @ManyToOne
-    @JoinColumn(name = "id_brigada", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_brigada", nullable = false, foreignKey = @ForeignKey(name = "FK_VOLUNTARIO_BRIGADA"))
     private Brigada brigada;
 }
