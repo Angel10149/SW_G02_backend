@@ -1,11 +1,15 @@
 package com.emergencia.service.implementation;
 
+import com.emergencia.exception.ModelNotFoundException;
 import com.emergencia.model.Voluntario;
+import com.emergencia.repository.IBrigadaRepository;
 import com.emergencia.repository.IGenericRepository;
 import com.emergencia.repository.IVoluntarioRepository;
 import com.emergencia.service.IVoluntarioService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -14,10 +18,37 @@ import java.util.List;
 public class VoluntarioService extends GenericService<Voluntario, Long> implements IVoluntarioService {
 
     private final IVoluntarioRepository repo;
+    private final IBrigadaRepository brigadaRepo;
 
     @Override
     protected IGenericRepository<Voluntario, Long> getRepo() {
         return repo;
+    }
+
+    @Override
+    public Voluntario save(Voluntario voluntario) throws Exception {
+        validar(voluntario, null);
+        return super.save(voluntario);
+    }
+
+    @Override
+    public Voluntario update(Long id, Voluntario voluntario) throws Exception {
+        validar(voluntario, id);
+        return super.update(id, voluntario);
+    }
+
+    // Reglas del voluntario: la brigada debe existir (404) y el documento no se puede repetir (409)
+    private void validar(Voluntario voluntario, Long idActual) {
+        Long idBrigada = voluntario.getBrigada() != null ? voluntario.getBrigada().getId() : null;
+        if (idBrigada == null || !brigadaRepo.existsById(idBrigada)) {
+            throw new ModelNotFoundException("La brigada con id " + idBrigada + " no existe");
+        }
+        repo.findByDocumento(voluntario.getDocumento())
+                .filter(otro -> !otro.getId().equals(idActual))
+                .ifPresent(otro -> {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "Ya existe un voluntario con el documento " + voluntario.getDocumento());
+                });
     }
 
     @Override

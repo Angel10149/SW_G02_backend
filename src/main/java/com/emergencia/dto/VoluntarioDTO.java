@@ -25,7 +25,7 @@ public class VoluntarioDTO {
     private String apellido;
 
     @NotBlank(message = "El documento de identidad es obligatorio")
-    @Size(min = 8, max = 20, message = "El documento debe tener entre 8 y 20 caracteres")
+    @Pattern(regexp = "^([0-9]{8}|[A-Za-z0-9]{9,12})$", message = "El documento debe ser un DNI de 8 dígitos o un carné de extranjería de 9 a 12 caracteres")
     private String documento;
 
     @Pattern(regexp = "^[0-9+()\\-\\s]*$", message = "El teléfono solo debe contener números o caracteres válidos (+, -, espacios)")
