@@ -3,6 +3,7 @@ package com.emergencia.controller;
 import com.emergencia.dto.UsuarioDTO;
 import com.emergencia.model.Usuario;
 import com.emergencia.service.IUsuarioService;
+import com.emergencia.service.implementation.AuditoriaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -26,6 +27,7 @@ import java.util.List;
 @Tag(name = "Usuarios", description = "Operaciones permitidas sobre la entidad Usuario")
 public class UsuarioController {
     private final IUsuarioService service;
+    private final AuditoriaService auditoriaService;
 
     @Qualifier("UsuarioMapper")
     private final ModelMapper modelMapper;
@@ -64,6 +66,7 @@ public class UsuarioController {
         Usuario entity = convertToEntity(dto);
         entity.setIdUsuario(null);
         Usuario obj = service.save(entity);
+        auditoriaService.registrar("CREAR", "Usuario", "Usuario ID " + obj.getIdUsuario() + " - Username: " + obj.getUserName());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
                 .buildAndExpand(obj.getIdUsuario())
                 .toUri();
@@ -77,6 +80,7 @@ public class UsuarioController {
         Usuario entity = convertToEntity(dto);
         entity.setIdUsuario(id);
         Usuario obj = service.update(id, entity);
+        auditoriaService.registrar("ACTUALIZAR", "Usuario", "Usuario ID " + obj.getIdUsuario() + " - Username: " + obj.getUserName());
         return ResponseEntity.ok(convertToDTO(obj)); // 200
     }
 
@@ -85,6 +89,7 @@ public class UsuarioController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
         service.delete(id);
+        auditoriaService.registrar("ELIMINAR", "Usuario", "Usuario ID " + id);
         return ResponseEntity.noContent().build(); // 204
     }
 

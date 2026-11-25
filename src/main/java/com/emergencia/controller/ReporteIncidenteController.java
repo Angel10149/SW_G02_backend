@@ -3,6 +3,7 @@ package com.emergencia.controller;
 import com.emergencia.dto.ReporteIncidenteDTO;
 import com.emergencia.model.ReporteIncidente;
 import com.emergencia.service.IReporteIncidenteService;
+import com.emergencia.service.implementation.AuditoriaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -26,6 +27,7 @@ import java.util.List;
 @Tag(name = "Reportes de Incidente", description = "Operaciones permitidas sobre la entidad ReporteIncidente")
 public class ReporteIncidenteController {
     private final IReporteIncidenteService service;
+    private final AuditoriaService auditoriaService;
 
     @Qualifier("ReporteIncidenteMapper")
     private final ModelMapper reporteIncidenteMapper;
@@ -93,6 +95,7 @@ public class ReporteIncidenteController {
             reporteIncidente.setEstado("PENDIENTE");
         }
         ReporteIncidente obj = service.save(reporteIncidente);
+        auditoriaService.registrar("CREAR", "ReporteIncidente", "Reporte ID " + obj.getId() + " - Estado: " + obj.getEstado());
         return new ResponseEntity<>(reporteIncidenteMapper.map(obj, ReporteIncidenteDTO.class), HttpStatus.CREATED); // 201
     }
 
@@ -112,6 +115,7 @@ public class ReporteIncidenteController {
             }
         }
         ReporteIncidente obj = service.update(id, reporteIncidente);
+        auditoriaService.registrar("ACTUALIZAR", "ReporteIncidente", "Reporte ID " + obj.getId() + " - Estado: " + obj.getEstado());
         return ResponseEntity.ok(reporteIncidenteMapper.map(obj, ReporteIncidenteDTO.class));
     }
 
@@ -120,6 +124,7 @@ public class ReporteIncidenteController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
         service.delete(id);
+        auditoriaService.registrar("ELIMINAR", "ReporteIncidente", "Reporte ID " + id);
         return ResponseEntity.noContent().build(); // 204
     }
 }

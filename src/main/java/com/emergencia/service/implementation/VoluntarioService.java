@@ -37,11 +37,15 @@ public class VoluntarioService extends GenericService<Voluntario, Long> implemen
         return super.update(id, voluntario);
     }
 
-    // Reglas del voluntario: la brigada debe existir (404) y el documento no se puede repetir (409)
+    // Reglas del voluntario: si tiene brigada debe existir (404) y el documento no se puede repetir (409)
     private void validar(Voluntario voluntario, Long idActual) {
-        Long idBrigada = voluntario.getBrigada() != null ? voluntario.getBrigada().getId() : null;
-        if (idBrigada == null || !brigadaRepo.existsById(idBrigada)) {
-            throw new ModelNotFoundException("La brigada con id " + idBrigada + " no existe");
+        if (voluntario.getBrigada() != null && voluntario.getBrigada().getId() != null) {
+            Long idBrigada = voluntario.getBrigada().getId();
+            if (!brigadaRepo.existsById(idBrigada)) {
+                throw new ModelNotFoundException("La brigada con id " + idBrigada + " no existe");
+            }
+        } else {
+            voluntario.setBrigada(null);
         }
         repo.findByDocumento(voluntario.getDocumento())
                 .filter(otro -> !otro.getId().equals(idActual))

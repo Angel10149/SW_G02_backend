@@ -32,7 +32,16 @@ public class Voluntario {
     @Column(length = 20)
     private String telefono;
 
+    @Column(nullable = false, length = 80)
+    private String especialidad;
+
+    @Column(nullable = false, length = 120)
+    private String ubicacion;
+
+    @Column(name = "mayor_edad", nullable = false)
+    private Boolean mayorEdad;
+
     @ManyToOne
-    @JoinColumn(name = "id_brigada", nullable = false, foreignKey = @ForeignKey(name = "FK_VOLUNTARIO_BRIGADA"))
+    @JoinColumn(name = "id_brigada", nullable = true, foreignKey = @ForeignKey(name = "FK_VOLUNTARIO_BRIGADA"))
     private Brigada brigada;
 }

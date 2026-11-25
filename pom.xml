@@ -11,6 +11,7 @@
 	<groupId>com.emergencia</groupId>
 	<artifactId>emergencia-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
+	<packaging>war</packaging>
 	<name>emergencia-backend</name>
 	<description>emergencia-backend</description>
 	<url/>
@@ -99,9 +100,17 @@
 			<version>0.12.6</version>
 			<scope>runtime</scope>
 		</dependency>
+		<!-- Servidor embebido provisto por Tomcat externo al desplegar como WAR -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-tomcat</artifactId>
+			<scope>provided</scope>
+		</dependency>
+
 	</dependencies>
 
 	<build>
+		<finalName>emergencia-backend</finalName>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>

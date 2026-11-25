@@ -68,6 +68,9 @@ public class MapperConfig {
                 .addMapping(VoluntarioDTO::getApellido, Voluntario::setApellido)
                 .addMapping(VoluntarioDTO::getDocumento, Voluntario::setDocumento)
                 .addMapping(VoluntarioDTO::getTelefono, Voluntario::setTelefono)
+                .addMapping(VoluntarioDTO::getEspecialidad, Voluntario::setEspecialidad)
+                .addMapping(VoluntarioDTO::getUbicacion, Voluntario::setUbicacion)
+                .addMapping(VoluntarioDTO::getMayorEdad, Voluntario::setMayorEdad)
                 .addMapping(VoluntarioDTO::getBrigada, Voluntario::setBrigada);
 
         // LECTURA GET - Voluntario
@@ -77,6 +80,9 @@ public class MapperConfig {
                 .addMapping(Voluntario::getApellido, VoluntarioDTO::setApellido)
                 .addMapping(Voluntario::getDocumento, VoluntarioDTO::setDocumento)
                 .addMapping(Voluntario::getTelefono, VoluntarioDTO::setTelefono)
+                .addMapping(Voluntario::getEspecialidad, VoluntarioDTO::setEspecialidad)
+                .addMapping(Voluntario::getUbicacion, VoluntarioDTO::setUbicacion)
+                .addMapping(Voluntario::getMayorEdad, VoluntarioDTO::setMayorEdad)
                 .addMapping(Voluntario::getBrigada, VoluntarioDTO::setBrigada);
 
         return mapper;

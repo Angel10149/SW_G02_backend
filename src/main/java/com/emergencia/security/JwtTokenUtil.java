@@ -20,7 +20,8 @@ import java.util.stream.Collectors;
 public class JwtTokenUtil {
 
     //Métodos para generar y validar tokens JWT
-    private final long JWT_TOKEN_VALIDITY = 5 * 60 * 60 * 1000; // 5 horas en milisegundos
+    @Value("${jwt.expiration-ms:18000000}")
+    private long jwtTokenValidity;
 
     @Value("${jwt.secret}")
     private String secret;
@@ -41,7 +42,7 @@ public class JwtTokenUtil {
                 .claims(claims)
                 .subject(userDetails.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY))
+                .expiration(new Date(System.currentTimeMillis() + jwtTokenValidity))
                 .signWith(Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8)))
                 .compact();
     }

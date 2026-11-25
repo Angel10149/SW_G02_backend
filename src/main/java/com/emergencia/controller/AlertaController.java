@@ -2,7 +2,9 @@ package com.emergencia.controller;
 
 import com.emergencia.dto.AlertaDTO;
 import com.emergencia.model.Alerta;
+import com.emergencia.model.Usuario;
 import com.emergencia.service.IAlertaService;
+import com.emergencia.service.implementation.AuditoriaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -20,11 +22,12 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping({"/v1/alerta", "/v1/Alerta"})
+@RequestMapping("/v1/alerta")
 @RequiredArgsConstructor
 @Tag(name = "Alertas", description = "Operaciones permitidas sobre la entidad Alerta")
 public class AlertaController {
     private final IAlertaService service;
+    private final AuditoriaService auditoriaService;
 
     @Qualifier("AlertaMapper")
     private final ModelMapper alertaMapper;
@@ -53,9 +56,20 @@ public class AlertaController {
     @GetMapping("/vigentes")
     public ResponseEntity<List<AlertaDTO>> findByEnabledTrue() throws Exception {
         List<AlertaDTO> list = service.findByEnabledTrue().stream()
-                .map(alerta -> alertaMapper.map(alerta, AlertaDTO.class))
+                .map(this::toPublicDTO)
                 .toList();
         return ResponseEntity.ok(list);
+    }
+
+    private AlertaDTO toPublicDTO(Alerta alerta) {
+        AlertaDTO dto = alertaMapper.map(alerta, AlertaDTO.class);
+        if (dto.getUsuario() != null) {
+            Usuario emisorPublico = new Usuario();
+            emisorPublico.setNombre(dto.getUsuario().getNombre());
+            emisorPublico.setApellido(dto.getUsuario().getApellido());
+            dto.setUsuario(emisorPublico);
+        }
+        return dto;
     }
 
     @Operation(summary = "Listar alertas por zona de riesgo", description = "Retorna las alertas correspondientes a una zona de riesgo específica.")
@@ -86,6 +100,7 @@ public class AlertaController {
         Alerta alerta = alertaMapper.map(dto, Alerta.class);
         alerta.setIdAlerta(null);
         Alerta obj = service.save(alerta);
+        auditoriaService.registrar("CREAR", "Alerta", "Alerta ID " + obj.getIdAlerta() + " - Nivel: " + obj.getNivel());
         return new ResponseEntity<>(alertaMapper.map(obj, AlertaDTO.class), HttpStatus.CREATED); // 201
     }
 
@@ -96,6 +111,7 @@ public class AlertaController {
         Alerta alerta = alertaMapper.map(dto, Alerta.class);
         alerta.setIdAlerta(id);
         Alerta obj = service.update(id, alerta);
+        auditoriaService.registrar("ACTUALIZAR", "Alerta", "Alerta ID " + obj.getIdAlerta() + " - Nivel: " + obj.getNivel());
         return ResponseEntity.ok(alertaMapper.map(obj, AlertaDTO.class));
     }
 
@@ -104,6 +120,7 @@ public class AlertaController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
         service.delete(id);
+        auditoriaService.registrar("ELIMINAR", "Alerta", "Alerta ID " + id);
         return ResponseEntity.noContent().build(); // 204
     }
 }

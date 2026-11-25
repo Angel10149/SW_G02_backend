@@ -1,6 +1,7 @@
 package com.emergencia.dto;
 
 import com.emergencia.model.Brigada;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -32,6 +33,17 @@ public class VoluntarioDTO {
     @Size(max = 20, message = "El teléfono no debe superar los 20 caracteres")
     private String telefono;
 
-    @NotNull(message = "La brigada asignada es obligatoria")
+    @NotBlank(message = "La especialidad es obligatoria")
+    @Size(max = 80, message = "La especialidad no debe superar los 80 caracteres")
+    private String especialidad;
+
+    @NotBlank(message = "La ubicación es obligatoria")
+    @Size(max = 120, message = "La ubicación no debe superar los 120 caracteres")
+    private String ubicacion;
+
+    @NotNull(message = "Debe confirmar que es mayor de edad")
+    @AssertTrue(message = "El voluntario debe ser mayor de edad")
+    private Boolean mayorEdad;
+
     private Brigada brigada;
 }

@@ -3,6 +3,7 @@ package com.emergencia.controller;
 import com.emergencia.dto.ZonaRiesgoDTO;
 import com.emergencia.model.ZonaRiesgo;
 import com.emergencia.service.IZonaRiesgoService;
+import com.emergencia.service.implementation.AuditoriaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -25,6 +26,7 @@ import java.util.List;
 @Tag(name = "Zonas de Riesgo", description = "Operaciones permitidas sobre la entidad ZonaRiesgo")
 public class ZonaRiesgoController {
     private final IZonaRiesgoService service;
+    private final AuditoriaService auditoriaService;
 
     @Qualifier("ZonaRiesgoMapper")
     private final ModelMapper zonaRiesgoMapper;
@@ -66,6 +68,7 @@ public class ZonaRiesgoController {
         ZonaRiesgo zonaRiesgo = zonaRiesgoMapper.map(dto, ZonaRiesgo.class);
         zonaRiesgo.setIdZona(null);
         ZonaRiesgo obj = service.save(zonaRiesgo);
+        auditoriaService.registrar("CREAR", "ZonaRiesgo", "Zona ID " + obj.getIdZona() + " - Nombre: " + obj.getNombre());
         return new ResponseEntity<>(zonaRiesgoMapper.map(obj, ZonaRiesgoDTO.class), HttpStatus.CREATED); // 201
     }
 
@@ -76,6 +79,7 @@ public class ZonaRiesgoController {
         ZonaRiesgo zonaRiesgo = zonaRiesgoMapper.map(dto, ZonaRiesgo.class);
         zonaRiesgo.setIdZona(id);
         ZonaRiesgo obj = service.update(id, zonaRiesgo);
+        auditoriaService.registrar("ACTUALIZAR", "ZonaRiesgo", "Zona ID " + obj.getIdZona() + " - Nombre: " + obj.getNombre());
         return ResponseEntity.ok(zonaRiesgoMapper.map(obj, ZonaRiesgoDTO.class));
     }
 
@@ -84,6 +88,7 @@ public class ZonaRiesgoController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
         service.delete(id);
+        auditoriaService.registrar("ELIMINAR", "ZonaRiesgo", "Zona ID " + id);
         return ResponseEntity.noContent().build(); // 204
     }
 }

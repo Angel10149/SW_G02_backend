@@ -3,6 +3,7 @@ package com.emergencia.controller;
 import com.emergencia.dto.VoluntarioDTO;
 import com.emergencia.model.Voluntario;
 import com.emergencia.service.IVoluntarioService;
+import com.emergencia.service.implementation.AuditoriaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -27,6 +28,7 @@ import java.util.List;
 public class VoluntarioController {
 
     private final IVoluntarioService service;
+    private final AuditoriaService auditoriaService;
 
     @Qualifier("VoluntarioMapper")
     private final ModelMapper modelMapper;
@@ -80,6 +82,22 @@ public class VoluntarioController {
         return ResponseEntity.ok(convertToDTO(obj));
     }
 
+    @Operation(summary = "Postular como voluntario", description = "Registro público de un ciudadano como voluntario sin brigada asignada.")
+    @ApiResponse(responseCode = "201", description = "Postulación registrada con éxito")
+    @PostMapping("/postular")
+    public ResponseEntity<VoluntarioDTO> postular(@Valid @RequestBody VoluntarioDTO dto) throws Exception {
+        Voluntario entity = convertToEntity(dto);
+        entity.setId(null);
+        entity.setBrigada(null);
+        Voluntario obj = service.save(entity);
+        auditoriaService.registrar("POSTULAR", "Voluntario", "Postulación Voluntario ID " + obj.getId() + " - Documento: " + obj.getDocumento());
+        URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/v1/voluntario/{id}")
+                .buildAndExpand(obj.getId())
+                .toUri();
+        return ResponseEntity.created(location).body(convertToDTO(obj));
+    }
+
     @Operation(summary = "Registrar voluntario", description = "Crea un nuevo voluntario asignado a una brigada.")
     @ApiResponse(responseCode = "201", description = "Voluntario creado con éxito")
     @PostMapping
@@ -87,6 +105,7 @@ public class VoluntarioController {
         Voluntario entity = convertToEntity(dto);
         entity.setId(null);
         Voluntario obj = service.save(entity);
+        auditoriaService.registrar("CREAR", "Voluntario", "Voluntario ID " + obj.getId() + " - Documento: " + obj.getDocumento());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
                 .buildAndExpand(obj.getId())
                 .toUri();
@@ -100,6 +119,7 @@ public class VoluntarioController {
         Voluntario entity = convertToEntity(dto);
         entity.setId(id);
         Voluntario obj = service.update(id, entity);
+        auditoriaService.registrar("ACTUALIZAR", "Voluntario", "Voluntario ID " + obj.getId() + " - Documento: " + obj.getDocumento());
         return ResponseEntity.ok(convertToDTO(obj));
     }
 
@@ -108,6 +128,7 @@ public class VoluntarioController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) throws Exception {
         service.delete(id);
+        auditoriaService.registrar("ELIMINAR", "Voluntario", "Voluntario ID " + id);
         return ResponseEntity.noContent().build();
     }
 
