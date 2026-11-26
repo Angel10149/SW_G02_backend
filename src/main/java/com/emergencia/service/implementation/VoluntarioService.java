@@ -47,12 +47,17 @@ public class VoluntarioService extends GenericService<Voluntario, Long> implemen
         } else {
             voluntario.setBrigada(null);
         }
-        repo.findByDocumento(voluntario.getDocumento())
-                .filter(otro -> !otro.getId().equals(idActual))
-                .ifPresent(otro -> {
-                    throw new ResponseStatusException(HttpStatus.CONFLICT,
-                            "Ya existe un voluntario con el documento " + voluntario.getDocumento());
-                });
+        if (voluntario.getDocumento() == null || voluntario.getDocumento().isBlank()) {
+            voluntario.setDocumento(null);
+        } else {
+            voluntario.setDocumento(voluntario.getDocumento().trim());
+            repo.findByDocumento(voluntario.getDocumento())
+                    .filter(otro -> !otro.getId().equals(idActual))
+                    .ifPresent(otro -> {
+                        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                                "Ya existe un voluntario con el documento " + voluntario.getDocumento());
+                    });
+        }
     }
 
     @Override

@@ -26,7 +26,7 @@ public class Voluntario {
     @Column(nullable = false, length = 80)
     private String apellido;
 
-    @Column(nullable = false, unique = true, length = 20)
+    @Column(nullable = true, unique = true, length = 20)
     private String documento;
 
     @Column(length = 20)
