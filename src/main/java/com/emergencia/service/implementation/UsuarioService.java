@@ -28,12 +28,14 @@ public class UsuarioService extends GenericService<Usuario, Integer> implements 
         if (usuario.getPassword() == null || usuario.getPassword().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña es obligatoria");
         }
+        validarUserNameUnico(usuario.getUserName(), null);
         usuario.setPassword(encode(usuario.getPassword()));
         return super.save(usuario);
     }
 
     @Override
     public Usuario update(Integer id, Usuario usuario) throws Exception {
+        validarUserNameUnico(usuario.getUserName(), id);
         if (usuario.getPassword() == null || usuario.getPassword().isBlank()) {
             Usuario actual = findById(id);
             usuario.setPassword(actual.getPassword());
@@ -41,6 +43,17 @@ public class UsuarioService extends GenericService<Usuario, Integer> implements 
             usuario.setPassword(encode(usuario.getPassword()));
         }
         return super.update(id, usuario);
+    }
+
+    // El nombre de usuario no se puede repetir, aunque cambien mayúsculas ("Admin" = "admin")
+    private void validarUserNameUnico(String userName, Integer idActual) {
+        if (userName == null) return;
+        repo.findByUserNameIgnoreCase(userName.trim())
+                .filter(otro -> !otro.getIdUsuario().equals(idActual))
+                .ifPresent(otro -> {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "Ya existe un usuario con el nombre " + otro.getUserName());
+                });
     }
 
     // Si ya viene encriptada (BCrypt empieza con $2) no se vuelve a encriptar
