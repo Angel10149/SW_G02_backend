@@ -16,6 +16,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -88,10 +91,9 @@ public class ReporteIncidenteController {
     public ResponseEntity<ReporteIncidenteDTO> save(@Valid @RequestBody ReporteIncidenteDTO dto) throws Exception {
         ReporteIncidente reporteIncidente = reporteIncidenteMapper.map(dto, ReporteIncidente.class);
         reporteIncidente.setId(null);
-        if (reporteIncidente.getFecha() == null) {
-            reporteIncidente.setFecha(LocalDateTime.now());
-        }
-        if (reporteIncidente.getEstado() == null || reporteIncidente.getEstado().isBlank()) {
+        // La fecha siempre es la del servidor; un ciudadano sin sesión no puede elegir el estado
+        reporteIncidente.setFecha(LocalDateTime.now());
+        if (esAnonimo() || reporteIncidente.getEstado() == null || reporteIncidente.getEstado().isBlank()) {
             reporteIncidente.setEstado("PENDIENTE");
         }
         ReporteIncidente obj = service.save(reporteIncidente);
@@ -107,9 +109,8 @@ public class ReporteIncidenteController {
         reporteIncidente.setId(id);
         ReporteIncidente actual = service.findById(id);
         if (actual != null) {
-            if (reporteIncidente.getFecha() == null) {
-                reporteIncidente.setFecha(actual.getFecha());
-            }
+            // La fecha del reporte no cambia al editarlo
+            reporteIncidente.setFecha(actual.getFecha());
             if (reporteIncidente.getEstado() == null || reporteIncidente.getEstado().isBlank()) {
                 reporteIncidente.setEstado(actual.getEstado());
             }
@@ -117,6 +118,12 @@ public class ReporteIncidenteController {
         ReporteIncidente obj = service.update(id, reporteIncidente);
         auditoriaService.registrar("ACTUALIZAR", "ReporteIncidente", "Reporte ID " + obj.getId() + " - Estado: " + obj.getEstado());
         return ResponseEntity.ok(reporteIncidenteMapper.map(obj, ReporteIncidenteDTO.class));
+    }
+
+    // true si la petición llega sin token (portal del ciudadano)
+    private boolean esAnonimo() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken;
     }
 
     @Operation(summary = "Eliminar reporte de incidente", description = "Elimina un reporte de incidente por su identificador.")
