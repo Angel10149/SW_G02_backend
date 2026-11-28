@@ -69,6 +69,10 @@ public class JwtTokenUtil {
 
     public boolean validateToken(String token, UserDetails userDetails) {
         final String username = getUsernameFromToken(token);
-        return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
+        // Además del nombre y la vigencia, el usuario debe seguir habilitado:
+        // si el admin lo deshabilita, su token deja de servir de inmediato
+        return (username.equals(userDetails.getUsername())
+                && !isTokenExpired(token)
+                && userDetails.isEnabled());
     }
 }
