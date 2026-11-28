@@ -56,7 +56,8 @@ public class WebSecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/login", "/v1/auth/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/v1/alerta", "/v1/alerta/**").permitAll()
+                        // Público solo lo vigente: las alertas deshabilitadas y el listado completo requieren sesión
+                        .requestMatchers(HttpMethod.GET, "/v1/alerta/vigentes").permitAll()
                         .requestMatchers(HttpMethod.GET, "/v1/zonaRiesgo", "/v1/zonaRiesgo/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/v1/puntoAyuda", "/v1/puntoAyuda/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v1/reporteIncidente").permitAll()
