@@ -1,6 +1,7 @@
 package com.emergencia.controller;
 
 import com.emergencia.dto.EvaluacionPostulacionDTO;
+import com.emergencia.dto.SeguimientoPostulacionDTO;
 import com.emergencia.dto.VoluntarioDTO;
 import com.emergencia.model.Voluntario;
 import com.emergencia.service.IVoluntarioService;
@@ -122,6 +123,22 @@ public class VoluntarioController {
         Voluntario obj = service.update(id, entity);
         auditoriaService.registrar("ACTUALIZAR", "Voluntario", "Voluntario ID " + obj.getId() + " - Documento: " + obj.getDocumento());
         return ResponseEntity.ok(convertToDTO(obj));
+    }
+
+    @Operation(summary = "Seguimiento público de la postulación", description = "El ciudadano consulta con su número de postulación si fue aprobado y a qué brigada lo asignaron. No incluye datos personales.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Seguimiento obtenido con éxito"),
+            @ApiResponse(responseCode = "404", description = "No existe una postulación con ese número")
+    })
+    @GetMapping("/seguimiento/{id}")
+    public ResponseEntity<SeguimientoPostulacionDTO> seguimiento(@PathVariable Long id) throws Exception {
+        Voluntario v = service.findById(id);
+        String estado = VoluntarioService.estadoDe(v);
+        // La brigada solo se informa si está aprobado
+        boolean aprobado = VoluntarioService.APROBADO.equals(estado) && v.getBrigada() != null;
+        String brigada = aprobado ? v.getBrigada().getNombre() : null;
+        String zona = aprobado && v.getBrigada().getZona() != null ? v.getBrigada().getZona().getNombre() : null;
+        return ResponseEntity.ok(new SeguimientoPostulacionDTO(v.getId(), estado, brigada, zona, v.getFechaEvaluacion()));
     }
 
     @Operation(summary = "Aprobar postulación", description = "El operador acepta al voluntario y lo asigna a una brigada. Queda registrado quién lo aprobó y cuándo.")
