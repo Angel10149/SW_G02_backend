@@ -2,10 +2,13 @@ package com.emergencia.service.implementation;
 
 import com.emergencia.exception.ModelNotFoundException;
 import com.emergencia.model.Alerta;
+import com.emergencia.model.Nivel;
+import com.emergencia.model.ReporteIncidente;
 import com.emergencia.model.Usuario;
 import com.emergencia.repository.IAlertaRepository;
 import com.emergencia.repository.IGenericRepository;
 import com.emergencia.repository.INivelRepository;
+import com.emergencia.repository.IReporteIncidenteRepository;
 import com.emergencia.repository.ITipoRiesgoRepository;
 import com.emergencia.repository.IUsuarioRepository;
 import com.emergencia.repository.IZonaRiesgoRepository;
@@ -15,6 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -28,6 +32,8 @@ public class AlertaService extends GenericService<Alerta, Integer> implements IA
     private final ITipoRiesgoRepository tipoRiesgoRepo;
     private final INivelRepository nivelRepo;
     private final IUsuarioRepository usuarioRepo;
+    private final IReporteIncidenteRepository reporteRepo;
+    private final HistorialReporteService historialService;
 
     @Override
     protected IGenericRepository<Alerta, Integer> getRepo() {
@@ -35,22 +41,62 @@ public class AlertaService extends GenericService<Alerta, Integer> implements IA
     }
 
     @Override
+    @Transactional
     public Alerta save(Alerta obj) throws Exception {
         validarRelaciones(obj);
+        ReporteIncidente reporte = resolverReporte(obj);
         // El emisor y la fecha los pone el servidor: no se pueden suplantar desde el cliente
         obj.setUsuario(usuarioActual());
         obj.setFechaEmision(LocalDateTime.now());
-        return super.save(obj);
+        Alerta guardada = super.save(obj);
+        if (reporte != null) {
+            anotarEnReporte(reporte, guardada, "Se emitió la alerta N.° ");
+        }
+        return guardada;
     }
 
     @Override
+    @Transactional
     public Alerta update(Integer id, Alerta obj) throws Exception {
         validarRelaciones(obj);
+        ReporteIncidente reporte = resolverReporte(obj);
         // Al editar se conservan el emisor y la fecha originales
         Alerta actual = findById(id);
+        Integer idAnterior = actual.getReporteOrigen() != null ? actual.getReporteOrigen().getId() : null;
         obj.setUsuario(actual.getUsuario());
         obj.setFechaEmision(actual.getFechaEmision());
-        return super.update(id, obj);
+        Alerta guardada = super.update(id, obj);
+        // Solo se anota si la alerta se vincula a un reporte distinto al que tenía
+        if (reporte != null && !reporte.getId().equals(idAnterior)) {
+            anotarEnReporte(reporte, guardada, "Se vinculó la alerta N.° ");
+        }
+        return guardada;
+    }
+
+    // Si la alerta indica un reporte de origen, debe existir (404). Devuelve el reporte completo o null.
+    private ReporteIncidente resolverReporte(Alerta obj) {
+        if (obj.getReporteOrigen() == null || obj.getReporteOrigen().getId() == null) {
+            obj.setReporteOrigen(null);
+            return null;
+        }
+        Integer idReporte = obj.getReporteOrigen().getId();
+        ReporteIncidente reporte = reporteRepo.findById(idReporte)
+                .orElseThrow(() -> new ModelNotFoundException("El reporte de incidente con id " + idReporte + " no existe"));
+        obj.setReporteOrigen(reporte);
+        return reporte;
+    }
+
+    // Deja constancia en el recorrido del reporte. Un reporte pendiente pasa a "En atención",
+    // porque emitir una alerta a partir de él significa que Defensa Civil ya lo está atendiendo.
+    private void anotarEnReporte(ReporteIncidente reporte, Alerta alerta, String prefijo) {
+        if ("PENDIENTE".equals(reporte.getEstado())) {
+            reporte.setEstado("EN_ATENCION");
+            reporteRepo.save(reporte);
+        }
+        String nivel = nivelRepo.findById(alerta.getNivel().getIdNivel())
+                .map(Nivel::getNombre)
+                .orElse("");
+        historialService.registrar(reporte, prefijo + alerta.getIdAlerta() + (nivel.isBlank() ? "" : " (nivel " + nivel + ")"));
     }
 
     // Las relaciones deben existir; si no, 404 con un mensaje claro (antes la BD respondía 409 genérico)
@@ -85,5 +131,19 @@ public class AlertaService extends GenericService<Alerta, Integer> implements IA
     @Override
     public List<Alerta> findByZonaRiesgo(Integer idZona) {
         return repo.findByZonaRiesgo_IdZona(idZona);
+    }
+
+    @Override
+    public List<Alerta> findByReporteOrigen(Integer idReporte) {
+        return repo.findByReporteOrigen_IdOrderByFechaEmisionDesc(idReporte);
+    }
+
+    // Antes de eliminar un reporte, sus alertas se conservan pero quedan sin reporte de origen
+    @Override
+    @Transactional
+    public void desvincularReporte(Integer idReporte) {
+        List<Alerta> alertas = repo.findByReporteOrigen_IdOrderByFechaEmisionDesc(idReporte);
+        alertas.forEach(a -> a.setReporteOrigen(null));
+        repo.saveAll(alertas);
     }
 }

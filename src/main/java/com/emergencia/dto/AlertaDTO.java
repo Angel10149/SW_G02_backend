@@ -1,6 +1,7 @@
 package com.emergencia.dto;
 
 import com.emergencia.model.Nivel;
+import com.emergencia.model.ReporteIncidente;
 import com.emergencia.model.TipoRiesgo;
 import com.emergencia.model.Usuario;
 import com.emergencia.model.ZonaRiesgo;
@@ -44,4 +45,7 @@ public class AlertaDTO {
     private LocalDateTime fechaEmision;
 
     private boolean enabled;
+
+    // Opcional: reporte ciudadano a partir del cual se emitió la alerta
+    private ReporteIncidente reporteOrigen;
 }

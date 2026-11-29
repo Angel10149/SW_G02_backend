@@ -48,6 +48,11 @@ public class Alerta {
     @Column(nullable = false)
     private boolean enabled = true;
 
+    // Reporte ciudadano que originó la alerta (opcional: una alerta también puede salir de una lectura)
+    @ManyToOne
+    @JoinColumn(name = "id_reporte_origen", nullable = true, foreignKey = @ForeignKey(name = "FK_ALERTA_REPORTE_ORIGEN"))
+    private ReporteIncidente reporteOrigen;
+
     @PrePersist
     public void prePersist() {
         if (this.fechaEmision == null) {

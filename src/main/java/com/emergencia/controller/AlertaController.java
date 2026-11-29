@@ -69,6 +69,8 @@ public class AlertaController {
             emisorPublico.setApellido(dto.getUsuario().getApellido());
             dto.setUsuario(emisorPublico);
         }
+        // El reporte de origen trae datos personales del ciudadano: no se publica
+        dto.setReporteOrigen(null);
         return dto;
     }
 
@@ -77,6 +79,16 @@ public class AlertaController {
     @GetMapping("/zona/{idZona}")
     public ResponseEntity<List<AlertaDTO>> findByZonaRiesgo(@PathVariable Integer idZona) throws Exception {
         List<AlertaDTO> list = service.findByZonaRiesgo(idZona).stream()
+                .map(alerta -> alertaMapper.map(alerta, AlertaDTO.class))
+                .toList();
+        return ResponseEntity.ok(list);
+    }
+
+    @Operation(summary = "Listar alertas emitidas a partir de un reporte", description = "Retorna las alertas cuyo reporte de origen es el indicado.")
+    @ApiResponse(responseCode = "200", description = "Listado obtenido con éxito")
+    @GetMapping("/reporte/{idReporte}")
+    public ResponseEntity<List<AlertaDTO>> findByReporteOrigen(@PathVariable Integer idReporte) throws Exception {
+        List<AlertaDTO> list = service.findByReporteOrigen(idReporte).stream()
                 .map(alerta -> alertaMapper.map(alerta, AlertaDTO.class))
                 .toList();
         return ResponseEntity.ok(list);

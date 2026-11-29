@@ -148,7 +148,8 @@ public class MapperConfig {
                 .addMapping(AlertaDTO::getNivel, Alerta::setNivel)
                 .addMapping(AlertaDTO::getDescripcion, Alerta::setDescripcion)
                 .addMapping(AlertaDTO::getFechaEmision, Alerta::setFechaEmision)
-                .addMapping(AlertaDTO::isEnabled, Alerta::setEnabled);
+                .addMapping(AlertaDTO::isEnabled, Alerta::setEnabled)
+                .addMapping(AlertaDTO::getReporteOrigen, Alerta::setReporteOrigen);
 
         // LECTURA GET - Alerta
         mapper.createTypeMap(Alerta.class, AlertaDTO.class)
@@ -159,7 +160,8 @@ public class MapperConfig {
                 .addMapping(Alerta::getNivel, AlertaDTO::setNivel)
                 .addMapping(Alerta::getDescripcion, AlertaDTO::setDescripcion)
                 .addMapping(Alerta::getFechaEmision, AlertaDTO::setFechaEmision)
-                .addMapping(Alerta::isEnabled, AlertaDTO::setEnabled);
+                .addMapping(Alerta::isEnabled, AlertaDTO::setEnabled)
+                .addMapping(Alerta::getReporteOrigen, AlertaDTO::setReporteOrigen);
 
         return mapper;
     }
