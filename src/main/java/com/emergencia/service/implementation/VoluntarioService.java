@@ -68,8 +68,10 @@ public class VoluntarioService extends GenericService<Voluntario, Long> implemen
         if (voluntario.getBrigada() != null && !APROBADO.equals(voluntario.getEstadoPostulacion())) {
             marcarEvaluado(voluntario, APROBADO, "Brigada asignada al editar el voluntario");
         } else if (voluntario.getBrigada() == null && APROBADO.equals(voluntario.getEstadoPostulacion())) {
-            // Un aprobado sin brigada vuelve a la bandeja para que lo reasignen
+            // Un aprobado sin brigada vuelve a la bandeja para que lo reasignen;
+            // la evaluación anterior ya no aplica
             voluntario.setEstadoPostulacion(POSTULADO);
+            limpiarEvaluacion(voluntario);
         }
         return super.update(id, voluntario);
     }
