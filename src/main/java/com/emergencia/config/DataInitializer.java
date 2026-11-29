@@ -37,10 +37,8 @@ public class DataInitializer {
                     "Gestiona usuarios, roles, permisos y la configuración general del sistema.");
             createRole("OPERADOR_DEFENSA_CIVIL", "Operador de Defensa Civil",
                     "Revisa reportes, valida emergencias, gestiona alertas oficiales y coordina la atención de incidentes.");
-            createRole("BRIGADISTA", "Brigadista",
-                    "Atiende emergencias asignadas, registra acciones realizadas y actualiza el estado de las intervenciones.");
-            createRole("CIUDADANO", "Ciudadano",
-                    "Registra reportes de riesgos o emergencias y consulta alertas e información preventiva.");
+            // Solo hay dos roles con cuenta. El ciudadano usa el portal sin iniciar sesión y las
+            // brigadas son equipos de voluntarios que asigna el administrador (no inician sesión).
 
             createUsuario("admin", "admin123", "ADMINISTRADOR", "Administrador", "Sistema");
             createUsuario("operador", "operador123", "OPERADOR_DEFENSA_CIVIL", "Operador", "Defensa Civil");

@@ -1,7 +1,9 @@
 package com.emergencia.service.implementation;
 
+import com.emergencia.model.Rol;
 import com.emergencia.model.Usuario;
 import com.emergencia.repository.IGenericRepository;
+import com.emergencia.repository.IRolRepository;
 import com.emergencia.repository.IUsuarioRepository;
 import com.emergencia.service.IUsuarioService;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +19,10 @@ import java.util.List;
 public class UsuarioService extends GenericService<Usuario, Integer> implements IUsuarioService {
     private  final IUsuarioRepository repo;
     private final PasswordEncoder passwordEncoder;
+    private final IRolRepository rolRepo;
+
+    // Únicos roles con cuenta en el panel
+    private static final List<String> ROLES_VALIDOS = List.of("ADMINISTRADOR", "OPERADOR_DEFENSA_CIVIL");
 
     @Override
     protected IGenericRepository<Usuario, Integer> getRepo() {
@@ -29,6 +35,7 @@ public class UsuarioService extends GenericService<Usuario, Integer> implements 
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña es obligatoria");
         }
         validarUserNameUnico(usuario.getUserName(), null);
+        validarRol(usuario);
         usuario.setPassword(encode(usuario.getPassword()));
         return super.save(usuario);
     }
@@ -36,6 +43,7 @@ public class UsuarioService extends GenericService<Usuario, Integer> implements 
     @Override
     public Usuario update(Integer id, Usuario usuario) throws Exception {
         validarUserNameUnico(usuario.getUserName(), id);
+        validarRol(usuario);
         if (usuario.getPassword() == null || usuario.getPassword().isBlank()) {
             Usuario actual = findById(id);
             usuario.setPassword(actual.getPassword());
@@ -43,6 +51,16 @@ public class UsuarioService extends GenericService<Usuario, Integer> implements 
             usuario.setPassword(encode(usuario.getPassword()));
         }
         return super.update(id, usuario);
+    }
+
+    // Solo Administrador u Operador: el ciudadano no tiene cuenta y no existe el rol brigadista
+    private void validarRol(Usuario usuario) {
+        Integer idRol = usuario.getRol() != null ? usuario.getRol().getIdRol() : null;
+        Rol rol = idRol == null ? null : rolRepo.findById(idRol).orElse(null);
+        if (rol == null || !ROLES_VALIDOS.contains(rol.getCodigo())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El rol debe ser Administrador u Operador de Defensa Civil");
+        }
+        usuario.setRol(rol);
     }
 
     // El nombre de usuario no se puede repetir, aunque cambien mayúsculas ("Admin" = "admin")

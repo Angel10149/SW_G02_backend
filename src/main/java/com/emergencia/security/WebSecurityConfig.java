@@ -45,6 +45,15 @@ public class WebSecurityConfig {
         auth.userDetailsService(jwtUserDetailsService).passwordEncoder(passwordEncoder());
     }
 
+    // Catálogos que se preparan antes de la emergencia
+    private static final String[] RUTAS_CONFIGURACION = {
+            "/v1/zonaRiesgo", "/v1/zonaRiesgo/**",
+            "/v1/tipoRiesgo", "/v1/tipoRiesgo/**",
+            "/v1/estacionMonitoreo", "/v1/estacionMonitoreo/**",
+            "/v1/brigada", "/v1/brigada/**",
+            "/v1/puntoAyuda", "/v1/puntoAyuda/**"
+    };
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         //Desde Spring Boot 3.1+
@@ -63,9 +72,17 @@ public class WebSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/v1/reporteIncidente").permitAll()
                         .requestMatchers(HttpMethod.GET, "/v1/reporteIncidente/seguimiento/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v1/voluntario/postular").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/v1/voluntario/seguimiento/*").permitAll()
                         .requestMatchers("/v1/usuario/**").hasRole("ADMINISTRADOR")
                         .requestMatchers("/v1/auditoria/**").hasRole("ADMINISTRADOR")
-                        .anyRequest().hasAnyRole("ADMINISTRADOR", "OPERADOR_DEFENSA_CIVIL", "BRIGADISTA")
+                        // Configuración previa a la emergencia: solo el administrador la crea o cambia.
+                        // El operador puede leerla (GET) porque la usa en las listas desplegables.
+                        .requestMatchers(HttpMethod.POST, RUTAS_CONFIGURACION).hasRole("ADMINISTRADOR")
+                        .requestMatchers(HttpMethod.PUT, RUTAS_CONFIGURACION).hasRole("ADMINISTRADOR")
+                        .requestMatchers(HttpMethod.DELETE, RUTAS_CONFIGURACION).hasRole("ADMINISTRADOR")
+                        // Los datos de los voluntarios y su evaluación solo los maneja el administrador
+                        .requestMatchers("/v1/voluntario", "/v1/voluntario/**").hasRole("ADMINISTRADOR")
+                        .anyRequest().hasAnyRole("ADMINISTRADOR", "OPERADOR_DEFENSA_CIVIL")
                 )
                 .exceptionHandling(e -> e.authenticationEntryPoint(jwtAuthenticationEntryPoint))
                 .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class)

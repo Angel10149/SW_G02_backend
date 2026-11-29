@@ -14,8 +14,7 @@ public class AuthorizeLogic {
         boolean hasAccess = false;
 
         String methodRole = switch (path) {
-            case "findAll", "listPage" -> "ADMINISTRADOR,OPERADOR_DEFENSA_CIVIL,BRIGADISTA";
-            case "findById", "getById" -> "ADMINISTRADOR,OPERADOR_DEFENSA_CIVIL,BRIGADISTA,CIUDADANO";
+            case "findAll", "listPage", "findById", "getById" -> "ADMINISTRADOR,OPERADOR_DEFENSA_CIVIL";
             default -> "ADMINISTRADOR";
         };
 
