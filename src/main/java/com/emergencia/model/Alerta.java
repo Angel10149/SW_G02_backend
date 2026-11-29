@@ -53,6 +53,11 @@ public class Alerta {
     @JoinColumn(name = "id_reporte_origen", nullable = true, foreignKey = @ForeignKey(name = "FK_ALERTA_REPORTE_ORIGEN"))
     private ReporteIncidente reporteOrigen;
 
+    // Lectura de monitoreo que superó el umbral y originó la alerta (opcional)
+    @ManyToOne
+    @JoinColumn(name = "id_lectura_origen", nullable = true, foreignKey = @ForeignKey(name = "FK_ALERTA_LECTURA_ORIGEN"))
+    private LecturaMonitoreo lecturaOrigen;
+
     @PrePersist
     public void prePersist() {
         if (this.fechaEmision == null) {

@@ -2,6 +2,7 @@ package com.emergencia.controller;
 
 import com.emergencia.dto.LecturaMonitoreoDTO;
 import com.emergencia.model.LecturaMonitoreo;
+import com.emergencia.service.IAlertaService;
 import com.emergencia.service.ILecturaMonitoreoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -25,6 +26,7 @@ import java.util.List;
 @Tag(name = "Lecturas de Monitoreo", description = "Operaciones permitidas sobre la entidad LecturaMonitoreo")
 public class LecturaMonitoreoController {
     private final ILecturaMonitoreoService service;
+    private final IAlertaService alertaService;
 
     @Qualifier("LecturaMonitoreoMapper")
     private final ModelMapper lecturaMonitoreoMapper;
@@ -83,6 +85,8 @@ public class LecturaMonitoreoController {
     @ApiResponse(responseCode = "204", description = "Lectura eliminada con éxito")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
+        service.findById(id); // 404 si no existe, antes de tocar las alertas
+        alertaService.desvincularLectura(id);
         service.delete(id);
         return ResponseEntity.noContent().build(); // 204
     }

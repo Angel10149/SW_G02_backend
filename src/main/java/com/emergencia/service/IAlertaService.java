@@ -9,4 +9,5 @@ public interface IAlertaService extends IGenericService<Alerta, Integer> {
     List<Alerta> findByZonaRiesgo(Integer idZona);
     List<Alerta> findByReporteOrigen(Integer idReporte);
     void desvincularReporte(Integer idReporte);
+    void desvincularLectura(Integer idLectura);
 }

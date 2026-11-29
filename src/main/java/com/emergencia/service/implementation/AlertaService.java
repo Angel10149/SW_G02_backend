@@ -2,11 +2,13 @@ package com.emergencia.service.implementation;
 
 import com.emergencia.exception.ModelNotFoundException;
 import com.emergencia.model.Alerta;
+import com.emergencia.model.LecturaMonitoreo;
 import com.emergencia.model.Nivel;
 import com.emergencia.model.ReporteIncidente;
 import com.emergencia.model.Usuario;
 import com.emergencia.repository.IAlertaRepository;
 import com.emergencia.repository.IGenericRepository;
+import com.emergencia.repository.ILecturaMonitoreoRepository;
 import com.emergencia.repository.INivelRepository;
 import com.emergencia.repository.IReporteIncidenteRepository;
 import com.emergencia.repository.ITipoRiesgoRepository;
@@ -34,6 +36,7 @@ public class AlertaService extends GenericService<Alerta, Integer> implements IA
     private final IUsuarioRepository usuarioRepo;
     private final IReporteIncidenteRepository reporteRepo;
     private final HistorialReporteService historialService;
+    private final ILecturaMonitoreoRepository lecturaRepo;
 
     @Override
     protected IGenericRepository<Alerta, Integer> getRepo() {
@@ -45,6 +48,7 @@ public class AlertaService extends GenericService<Alerta, Integer> implements IA
     public Alerta save(Alerta obj) throws Exception {
         validarRelaciones(obj);
         ReporteIncidente reporte = resolverReporte(obj);
+        resolverLectura(obj);
         // El emisor y la fecha los pone el servidor: no se pueden suplantar desde el cliente
         obj.setUsuario(usuarioActual());
         obj.setFechaEmision(LocalDateTime.now());
@@ -60,6 +64,7 @@ public class AlertaService extends GenericService<Alerta, Integer> implements IA
     public Alerta update(Integer id, Alerta obj) throws Exception {
         validarRelaciones(obj);
         ReporteIncidente reporte = resolverReporte(obj);
+        resolverLectura(obj);
         // Al editar se conservan el emisor y la fecha originales
         Alerta actual = findById(id);
         Integer idAnterior = actual.getReporteOrigen() != null ? actual.getReporteOrigen().getId() : null;
@@ -84,6 +89,21 @@ public class AlertaService extends GenericService<Alerta, Integer> implements IA
                 .orElseThrow(() -> new ModelNotFoundException("El reporte de incidente con id " + idReporte + " no existe"));
         obj.setReporteOrigen(reporte);
         return reporte;
+    }
+
+    // Si la alerta indica una lectura de origen, debe existir (404) y haber superado el umbral (400)
+    private void resolverLectura(Alerta obj) {
+        if (obj.getLecturaOrigen() == null || obj.getLecturaOrigen().getIdEstacion() == null) {
+            obj.setLecturaOrigen(null);
+            return;
+        }
+        Integer idLectura = obj.getLecturaOrigen().getIdEstacion();
+        LecturaMonitoreo lectura = lecturaRepo.findById(idLectura)
+                .orElseThrow(() -> new ModelNotFoundException("La lectura de monitoreo con id " + idLectura + " no existe"));
+        if (!lectura.isExedeUmbral()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La lectura " + idLectura + " no supera el umbral");
+        }
+        obj.setLecturaOrigen(lectura);
     }
 
     // Deja constancia en el recorrido del reporte. Un reporte pendiente pasa a "En atención",
@@ -136,6 +156,15 @@ public class AlertaService extends GenericService<Alerta, Integer> implements IA
     @Override
     public List<Alerta> findByReporteOrigen(Integer idReporte) {
         return repo.findByReporteOrigen_IdOrderByFechaEmisionDesc(idReporte);
+    }
+
+    // Antes de eliminar una lectura, sus alertas se conservan pero quedan sin lectura de origen
+    @Override
+    @Transactional
+    public void desvincularLectura(Integer idLectura) {
+        List<Alerta> alertas = repo.findByLecturaOrigen_IdEstacion(idLectura);
+        alertas.forEach(a -> a.setLecturaOrigen(null));
+        repo.saveAll(alertas);
     }
 
     // Antes de eliminar un reporte, sus alertas se conservan pero quedan sin reporte de origen

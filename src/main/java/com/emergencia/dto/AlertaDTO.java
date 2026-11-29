@@ -1,5 +1,6 @@
 package com.emergencia.dto;
 
+import com.emergencia.model.LecturaMonitoreo;
 import com.emergencia.model.Nivel;
 import com.emergencia.model.ReporteIncidente;
 import com.emergencia.model.TipoRiesgo;
@@ -48,4 +49,7 @@ public class AlertaDTO {
 
     // Opcional: reporte ciudadano a partir del cual se emitió la alerta
     private ReporteIncidente reporteOrigen;
+
+    // Opcional: lectura de monitoreo que superó el umbral
+    private LecturaMonitoreo lecturaOrigen;
 }

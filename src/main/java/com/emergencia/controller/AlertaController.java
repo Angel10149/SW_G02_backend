@@ -71,6 +71,7 @@ public class AlertaController {
         }
         // El reporte de origen trae datos personales del ciudadano: no se publica
         dto.setReporteOrigen(null);
+        dto.setLecturaOrigen(null);
         return dto;
     }
 
