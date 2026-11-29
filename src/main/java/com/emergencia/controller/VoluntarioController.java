@@ -1,9 +1,11 @@
 package com.emergencia.controller;
 
+import com.emergencia.dto.EvaluacionPostulacionDTO;
 import com.emergencia.dto.VoluntarioDTO;
 import com.emergencia.model.Voluntario;
 import com.emergencia.service.IVoluntarioService;
 import com.emergencia.service.implementation.AuditoriaService;
+import com.emergencia.service.implementation.VoluntarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -88,8 +90,7 @@ public class VoluntarioController {
     public ResponseEntity<VoluntarioDTO> postular(@Valid @RequestBody VoluntarioDTO dto) throws Exception {
         Voluntario entity = convertToEntity(dto);
         entity.setId(null);
-        entity.setBrigada(null);
-        Voluntario obj = service.save(entity);
+        Voluntario obj = service.postular(entity);
         auditoriaService.registrar("POSTULAR", "Voluntario", "Postulación Voluntario ID " + obj.getId() + " - Documento: " + obj.getDocumento());
         URI location = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/v1/voluntario/{id}")
@@ -123,6 +124,32 @@ public class VoluntarioController {
         return ResponseEntity.ok(convertToDTO(obj));
     }
 
+    @Operation(summary = "Aprobar postulación", description = "El operador acepta al voluntario y lo asigna a una brigada. Queda registrado quién lo aprobó y cuándo.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Postulación aprobada"),
+            @ApiResponse(responseCode = "400", description = "Falta la brigada o ya estaba aprobada"),
+            @ApiResponse(responseCode = "404", description = "El voluntario o la brigada no existen")
+    })
+    @PutMapping("/{id}/aprobar")
+    public ResponseEntity<VoluntarioDTO> aprobar(@PathVariable Long id, @Valid @RequestBody EvaluacionPostulacionDTO dto) throws Exception {
+        Voluntario obj = service.aprobar(id, dto.getIdBrigada(), dto.getObservacion());
+        auditoriaService.registrar("APROBAR", "Voluntario", "Voluntario ID " + obj.getId() + " asignado a brigada ID " + obj.getBrigada().getId());
+        return ResponseEntity.ok(convertToDTO(obj));
+    }
+
+    @Operation(summary = "Rechazar postulación", description = "El operador rechaza la postulación indicando el motivo.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Postulación rechazada"),
+            @ApiResponse(responseCode = "400", description = "Falta el motivo o ya estaba rechazada"),
+            @ApiResponse(responseCode = "404", description = "El voluntario no existe")
+    })
+    @PutMapping("/{id}/rechazar")
+    public ResponseEntity<VoluntarioDTO> rechazar(@PathVariable Long id, @Valid @RequestBody EvaluacionPostulacionDTO dto) throws Exception {
+        Voluntario obj = service.rechazar(id, dto.getObservacion());
+        auditoriaService.registrar("RECHAZAR", "Voluntario", "Voluntario ID " + obj.getId());
+        return ResponseEntity.ok(convertToDTO(obj));
+    }
+
     @Operation(summary = "Eliminar voluntario", description = "Elimina un voluntario por su identificador.")
     @ApiResponse(responseCode = "204", description = "Voluntario eliminado con éxito")
     @DeleteMapping("/{id}")
@@ -137,6 +164,9 @@ public class VoluntarioController {
     }
 
     private VoluntarioDTO convertToDTO(Voluntario obj) {
-        return modelMapper.map(obj, VoluntarioDTO.class);
+        VoluntarioDTO dto = modelMapper.map(obj, VoluntarioDTO.class);
+        // Los registros antiguos sin estado se muestran con el estado que les corresponde
+        dto.setEstadoPostulacion(VoluntarioService.estadoDe(obj));
+        return dto;
     }
 }

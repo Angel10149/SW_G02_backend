@@ -9,6 +9,9 @@ import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
@@ -50,4 +53,14 @@ public class VoluntarioDTO {
     private Boolean mayorEdad;
 
     private Brigada brigada;
+
+    // Los cuatro campos siguientes los asigna el servidor; lo que envíe el cliente se ignora
+    private String estadoPostulacion;
+
+    private String evaluadoPor;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private LocalDateTime fechaEvaluacion;
+
+    private String observacionEvaluacion;
 }

@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "voluntario")
 @Data
@@ -44,4 +46,19 @@ public class Voluntario {
     @ManyToOne
     @JoinColumn(name = "id_brigada", nullable = true, foreignKey = @ForeignKey(name = "FK_VOLUNTARIO_BRIGADA"))
     private Brigada brigada;
+
+    // Proceso de la postulación: POSTULADO -> APROBADO (con brigada) o RECHAZADO.
+    // Las columnas son opcionales para no romper los registros que ya existían.
+    @Column(name = "estado_postulacion", length = 20)
+    private String estadoPostulacion;
+
+    // userName del operador que aprobó o rechazó, y cuándo
+    @Column(name = "evaluado_por", length = 80)
+    private String evaluadoPor;
+
+    @Column(name = "fecha_evaluacion")
+    private LocalDateTime fechaEvaluacion;
+
+    @Column(name = "observacion_evaluacion", length = 200)
+    private String observacionEvaluacion;
 }

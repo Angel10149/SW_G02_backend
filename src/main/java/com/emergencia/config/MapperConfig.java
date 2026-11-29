@@ -71,7 +71,11 @@ public class MapperConfig {
                 .addMapping(VoluntarioDTO::getEspecialidad, Voluntario::setEspecialidad)
                 .addMapping(VoluntarioDTO::getUbicacion, Voluntario::setUbicacion)
                 .addMapping(VoluntarioDTO::getMayorEdad, Voluntario::setMayorEdad)
-                .addMapping(VoluntarioDTO::getBrigada, Voluntario::setBrigada);
+                .addMapping(VoluntarioDTO::getBrigada, Voluntario::setBrigada)
+                .addMapping(VoluntarioDTO::getEstadoPostulacion, Voluntario::setEstadoPostulacion)
+                .addMapping(VoluntarioDTO::getEvaluadoPor, Voluntario::setEvaluadoPor)
+                .addMapping(VoluntarioDTO::getFechaEvaluacion, Voluntario::setFechaEvaluacion)
+                .addMapping(VoluntarioDTO::getObservacionEvaluacion, Voluntario::setObservacionEvaluacion);
 
         // LECTURA GET - Voluntario
         mapper.createTypeMap(Voluntario.class, VoluntarioDTO.class)
@@ -83,7 +87,11 @@ public class MapperConfig {
                 .addMapping(Voluntario::getEspecialidad, VoluntarioDTO::setEspecialidad)
                 .addMapping(Voluntario::getUbicacion, VoluntarioDTO::setUbicacion)
                 .addMapping(Voluntario::getMayorEdad, VoluntarioDTO::setMayorEdad)
-                .addMapping(Voluntario::getBrigada, VoluntarioDTO::setBrigada);
+                .addMapping(Voluntario::getBrigada, VoluntarioDTO::setBrigada)
+                .addMapping(Voluntario::getEstadoPostulacion, VoluntarioDTO::setEstadoPostulacion)
+                .addMapping(Voluntario::getEvaluadoPor, VoluntarioDTO::setEvaluadoPor)
+                .addMapping(Voluntario::getFechaEvaluacion, VoluntarioDTO::setFechaEvaluacion)
+                .addMapping(Voluntario::getObservacionEvaluacion, VoluntarioDTO::setObservacionEvaluacion);
 
         return mapper;
     }
