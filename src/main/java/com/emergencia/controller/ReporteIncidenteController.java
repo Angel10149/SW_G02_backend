@@ -1,9 +1,14 @@
 package com.emergencia.controller;
 
+import com.emergencia.dto.CambioEstadoReporteDTO;
 import com.emergencia.dto.ReporteIncidenteDTO;
+import com.emergencia.dto.SeguimientoReporteDTO;
+import com.emergencia.model.HistorialReporte;
 import com.emergencia.model.ReporteIncidente;
+import com.emergencia.service.IAlertaService;
 import com.emergencia.service.IReporteIncidenteService;
 import com.emergencia.service.implementation.AuditoriaService;
+import com.emergencia.service.implementation.HistorialReporteService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -20,6 +25,7 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -31,6 +37,8 @@ import java.util.List;
 public class ReporteIncidenteController {
     private final IReporteIncidenteService service;
     private final AuditoriaService auditoriaService;
+    private final HistorialReporteService historialService;
+    private final IAlertaService alertaService;
 
     @Qualifier("ReporteIncidenteMapper")
     private final ModelMapper reporteIncidenteMapper;
@@ -97,6 +105,9 @@ public class ReporteIncidenteController {
             reporteIncidente.setEstado("PENDIENTE");
         }
         ReporteIncidente obj = service.save(reporteIncidente);
+        historialService.registrar(obj, esAnonimo()
+                ? "Reporte recibido desde el portal ciudadano"
+                : "Reporte registrado por el operador");
         auditoriaService.registrar("CREAR", "ReporteIncidente", "Reporte ID " + obj.getId() + " - Estado: " + obj.getEstado());
         return new ResponseEntity<>(reporteIncidenteMapper.map(obj, ReporteIncidenteDTO.class), HttpStatus.CREATED); // 201
     }
@@ -108,6 +119,7 @@ public class ReporteIncidenteController {
         ReporteIncidente reporteIncidente = reporteIncidenteMapper.map(dto, ReporteIncidente.class);
         reporteIncidente.setId(id);
         ReporteIncidente actual = service.findById(id);
+        String estadoAnterior = actual.getEstado();
         if (actual != null) {
             // La fecha del reporte no cambia al editarlo
             reporteIncidente.setFecha(actual.getFecha());
@@ -116,8 +128,82 @@ public class ReporteIncidenteController {
             }
         }
         ReporteIncidente obj = service.update(id, reporteIncidente);
+        if (!obj.getEstado().equals(estadoAnterior)) {
+            historialService.registrar(obj, "Estado cambiado de " + etiqueta(estadoAnterior) + " a " + etiqueta(obj.getEstado()));
+        }
         auditoriaService.registrar("ACTUALIZAR", "ReporteIncidente", "Reporte ID " + obj.getId() + " - Estado: " + obj.getEstado());
         return ResponseEntity.ok(reporteIncidenteMapper.map(obj, ReporteIncidenteDTO.class));
+    }
+
+    @Operation(summary = "Atender reporte (cambiar estado)", description = "Cambia el estado del reporte y deja constancia de quién lo hizo, cuándo y qué observó. La observación es obligatoria para descartar.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Estado actualizado"),
+            @ApiResponse(responseCode = "400", description = "Estado inválido o falta la observación"),
+            @ApiResponse(responseCode = "404", description = "El reporte no existe")
+    })
+    @PutMapping("/{id}/estado")
+    public ResponseEntity<ReporteIncidenteDTO> cambiarEstado(@PathVariable Integer id, @Valid @RequestBody CambioEstadoReporteDTO dto) throws Exception {
+        ReporteIncidente reporte = service.findById(id);
+        String observacion = dto.getObservacion() == null ? "" : dto.getObservacion().trim();
+        if (reporte.getEstado().equals(dto.getEstado())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El reporte ya está en estado " + etiqueta(dto.getEstado()));
+        }
+        if ("DESCARTADO".equals(dto.getEstado()) && observacion.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Indique el motivo por el que se descarta el reporte");
+        }
+        String estadoAnterior = reporte.getEstado();
+        reporte.setEstado(dto.getEstado());
+        ReporteIncidente obj = service.update(id, reporte);
+        String paso = "Estado cambiado de " + etiqueta(estadoAnterior) + " a " + etiqueta(obj.getEstado());
+        historialService.registrar(obj, observacion.isEmpty() ? paso : paso + ": " + observacion);
+        auditoriaService.registrar("ACTUALIZAR", "ReporteIncidente", "Reporte ID " + obj.getId() + " - Estado: " + obj.getEstado());
+        return ResponseEntity.ok(reporteIncidenteMapper.map(obj, ReporteIncidenteDTO.class));
+    }
+
+    @Operation(summary = "Historial del reporte", description = "Pasos del reporte en orden: estado, usuario que lo atendió, fecha y observación.")
+    @ApiResponse(responseCode = "200", description = "Historial obtenido con éxito")
+    @GetMapping("/{id}/historial")
+    public ResponseEntity<List<HistorialReporte>> historial(@PathVariable Integer id) throws Exception {
+        service.findById(id); // 404 si el reporte no existe
+        return ResponseEntity.ok(historialService.listar(id));
+    }
+
+    @Operation(summary = "Seguimiento público del reporte", description = "El ciudadano consulta con el número de su reporte en qué estado está. No incluye datos personales.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Seguimiento obtenido con éxito"),
+            @ApiResponse(responseCode = "404", description = "No existe un reporte con ese número")
+    })
+    @GetMapping("/seguimiento/{id}")
+    public ResponseEntity<SeguimientoReporteDTO> seguimiento(@PathVariable Integer id) throws Exception {
+        ReporteIncidente r = service.findById(id);
+        List<SeguimientoReporteDTO.Paso> pasos = historialService.listar(id).stream()
+                .map(h -> new SeguimientoReporteDTO.Paso(h.getEstado(), h.getObservacion(), h.getFecha()))
+                .toList();
+        // Reportes creados antes de que existiera el historial: se muestra al menos su registro
+        if (pasos.isEmpty()) {
+            pasos = List.of(new SeguimientoReporteDTO.Paso("PENDIENTE", "Reporte recibido", r.getFecha()));
+        }
+        List<SeguimientoReporteDTO.AlertaEmitida> alertas = alertaService.findByReporteOrigen(id).stream()
+                .map(a -> new SeguimientoReporteDTO.AlertaEmitida(a.getIdAlerta(),
+                        a.getNivel() != null ? a.getNivel().getNombre() : null,
+                        a.getNivel() != null ? a.getNivel().getCodigo() : null,
+                        a.isEnabled(), a.getFechaEmision()))
+                .toList();
+        String zona = r.getZona() != null ? r.getZona().getNombre() : null;
+        String distrito = r.getZona() != null ? r.getZona().getDistrito() : null;
+        return ResponseEntity.ok(new SeguimientoReporteDTO(r.getId(), zona, distrito, r.getFecha(), r.getEstado(), pasos, alertas));
+    }
+
+    // Nombre legible del estado para el historial
+    private String etiqueta(String estado) {
+        if (estado == null) return "-";
+        return switch (estado) {
+            case "PENDIENTE" -> "Pendiente";
+            case "EN_ATENCION" -> "En atención";
+            case "ATENDIDO" -> "Atendido";
+            case "DESCARTADO" -> "Descartado";
+            default -> estado;
+        };
     }
 
     // true si la petición llega sin token (portal del ciudadano)
@@ -130,6 +216,9 @@ public class ReporteIncidenteController {
     @ApiResponse(responseCode = "204", description = "Reporte eliminado con éxito")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) throws Exception {
+        service.findById(id); // 404 si no existe, antes de tocar el historial
+        historialService.eliminarDeReporte(id);
+        alertaService.desvincularReporte(id);
         service.delete(id);
         auditoriaService.registrar("ELIMINAR", "ReporteIncidente", "Reporte ID " + id);
         return ResponseEntity.noContent().build(); // 204

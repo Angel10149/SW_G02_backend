@@ -61,6 +61,7 @@ public class WebSecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/v1/zonaRiesgo", "/v1/zonaRiesgo/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/v1/puntoAyuda", "/v1/puntoAyuda/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v1/reporteIncidente").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/v1/reporteIncidente/seguimiento/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v1/voluntario/postular").permitAll()
                         .requestMatchers("/v1/usuario/**").hasRole("ADMINISTRADOR")
                         .requestMatchers("/v1/auditoria/**").hasRole("ADMINISTRADOR")
