@@ -14,8 +14,13 @@ public record SeguimientoReporteDTO(
         @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss") LocalDateTime fecha,
         String estado,
         List<Paso> pasos,
-        List<AlertaEmitida> alertas
+        List<AlertaEmitida> alertas,
+        // Nombre de la brigada enviada y albergue al que se derivó (información pública, no personal)
+        String brigada,
+        PuntoDerivacion puntoAyuda
 ) {
+    public record PuntoDerivacion(String nombre, String direccion) { }
+
     public record Paso(
             String estado,
             String observacion,

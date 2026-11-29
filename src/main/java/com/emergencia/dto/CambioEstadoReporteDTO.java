@@ -19,4 +19,7 @@ public class CambioEstadoReporteDTO {
 
     @Size(max = 300, message = "La observación no debe superar los 300 caracteres")
     private String observacion;
+
+    // Opcional, solo al marcar como Atendido: albergue o punto de ayuda al que se derivó a los afectados
+    private Integer idPuntoAyuda;
 }

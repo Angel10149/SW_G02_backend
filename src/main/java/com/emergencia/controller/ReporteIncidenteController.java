@@ -3,8 +3,13 @@ package com.emergencia.controller;
 import com.emergencia.dto.CambioEstadoReporteDTO;
 import com.emergencia.dto.ReporteIncidenteDTO;
 import com.emergencia.dto.SeguimientoReporteDTO;
+import com.emergencia.exception.ModelNotFoundException;
+import com.emergencia.model.Brigada;
 import com.emergencia.model.HistorialReporte;
+import com.emergencia.model.PuntoAyuda;
 import com.emergencia.model.ReporteIncidente;
+import com.emergencia.repository.IBrigadaRepository;
+import com.emergencia.repository.IPuntoAyudaRepository;
 import com.emergencia.service.IAlertaService;
 import com.emergencia.service.IReporteIncidenteService;
 import com.emergencia.service.implementation.AuditoriaService;
@@ -29,6 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/v1/reporteIncidente")
@@ -39,6 +45,8 @@ public class ReporteIncidenteController {
     private final AuditoriaService auditoriaService;
     private final HistorialReporteService historialService;
     private final IAlertaService alertaService;
+    private final IBrigadaRepository brigadaRepo;
+    private final IPuntoAyudaRepository puntoAyudaRepo;
 
     @Qualifier("ReporteIncidenteMapper")
     private final ModelMapper reporteIncidenteMapper;
@@ -99,6 +107,8 @@ public class ReporteIncidenteController {
     public ResponseEntity<ReporteIncidenteDTO> save(@Valid @RequestBody ReporteIncidenteDTO dto) throws Exception {
         ReporteIncidente reporteIncidente = reporteIncidenteMapper.map(dto, ReporteIncidente.class);
         reporteIncidente.setId(null);
+        reporteIncidente.setBrigada(null);
+        reporteIncidente.setPuntoAyuda(null);
         // La fecha siempre es la del servidor; un ciudadano sin sesión no puede elegir el estado
         reporteIncidente.setFecha(LocalDateTime.now());
         if (esAnonimo() || reporteIncidente.getEstado() == null || reporteIncidente.getEstado().isBlank()) {
@@ -121,8 +131,10 @@ public class ReporteIncidenteController {
         ReporteIncidente actual = service.findById(id);
         String estadoAnterior = actual.getEstado();
         if (actual != null) {
-            // La fecha del reporte no cambia al editarlo
+            // La fecha, la brigada y el albergue no cambian al editarlo (tienen sus propios pasos)
             reporteIncidente.setFecha(actual.getFecha());
+            reporteIncidente.setBrigada(actual.getBrigada());
+            reporteIncidente.setPuntoAyuda(actual.getPuntoAyuda());
             if (reporteIncidente.getEstado() == null || reporteIncidente.getEstado().isBlank()) {
                 reporteIncidente.setEstado(actual.getEstado());
             }
@@ -152,11 +164,54 @@ public class ReporteIncidenteController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Indique el motivo por el que se descarta el reporte");
         }
         String estadoAnterior = reporte.getEstado();
+        String derivacion = "";
+        if (dto.getIdPuntoAyuda() != null) {
+            if (!"ATENDIDO".equals(dto.getEstado())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El albergue solo se indica al marcar el reporte como Atendido");
+            }
+            PuntoAyuda punto = puntoAyudaRepo.findById(dto.getIdPuntoAyuda())
+                    .orElseThrow(() -> new ModelNotFoundException("El punto de ayuda con id " + dto.getIdPuntoAyuda() + " no existe"));
+            reporte.setPuntoAyuda(punto);
+            derivacion = ". Afectados derivados a " + punto.getNombre();
+        }
         reporte.setEstado(dto.getEstado());
         ReporteIncidente obj = service.update(id, reporte);
         String paso = "Estado cambiado de " + etiqueta(estadoAnterior) + " a " + etiqueta(obj.getEstado());
-        historialService.registrar(obj, observacion.isEmpty() ? paso : paso + ": " + observacion);
+        historialService.registrar(obj, (observacion.isEmpty() ? paso : paso + ": " + observacion) + derivacion);
         auditoriaService.registrar("ACTUALIZAR", "ReporteIncidente", "Reporte ID " + obj.getId() + " - Estado: " + obj.getEstado());
+        return ResponseEntity.ok(reporteIncidenteMapper.map(obj, ReporteIncidenteDTO.class));
+    }
+
+    @Operation(summary = "Despachar brigada", description = "El operador envía una brigada a verificar el incidente. Un reporte pendiente pasa a En atención y el paso queda en el historial.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Brigada asignada"),
+            @ApiResponse(responseCode = "400", description = "Falta la brigada o el reporte ya está cerrado"),
+            @ApiResponse(responseCode = "404", description = "El reporte o la brigada no existen")
+    })
+    @PutMapping("/{id}/brigada")
+    public ResponseEntity<ReporteIncidenteDTO> despacharBrigada(@PathVariable Integer id, @RequestBody Map<String, Long> body) throws Exception {
+        ReporteIncidente reporte = service.findById(id);
+        Long idBrigada = body != null ? body.get("idBrigada") : null;
+        if (idBrigada == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Seleccione la brigada que se envía");
+        }
+        if (!"PENDIENTE".equals(reporte.getEstado()) && !"EN_ATENCION".equals(reporte.getEstado())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El reporte ya está cerrado; reábralo para enviar una brigada");
+        }
+        Brigada brigada = brigadaRepo.findById(idBrigada)
+                .orElseThrow(() -> new ModelNotFoundException("La brigada con id " + idBrigada + " no existe"));
+        if (brigada.getId().equals(reporte.getBrigada() != null ? reporte.getBrigada().getId() : null)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Esa brigada ya está asignada al reporte");
+        }
+        String accion = reporte.getBrigada() == null ? "Se envió la " : "Se cambió la brigada a la ";
+        reporte.setBrigada(brigada);
+        // Enviar una brigada significa que el reporte ya se está atendiendo
+        if ("PENDIENTE".equals(reporte.getEstado())) {
+            reporte.setEstado("EN_ATENCION");
+        }
+        ReporteIncidente obj = service.update(id, reporte);
+        historialService.registrar(obj, accion + brigada.getNombre() + " (" + brigada.getTipo() + ") a verificar el incidente");
+        auditoriaService.registrar("ACTUALIZAR", "ReporteIncidente", "Reporte ID " + obj.getId() + " - Brigada ID " + brigada.getId());
         return ResponseEntity.ok(reporteIncidenteMapper.map(obj, ReporteIncidenteDTO.class));
     }
 
@@ -179,9 +234,12 @@ public class ReporteIncidenteController {
         List<SeguimientoReporteDTO.Paso> pasos = historialService.listar(id).stream()
                 .map(h -> new SeguimientoReporteDTO.Paso(h.getEstado(), h.getObservacion(), h.getFecha()))
                 .toList();
-        // Reportes creados antes de que existiera el historial: se muestra al menos su registro
-        if (pasos.isEmpty()) {
-            pasos = List.of(new SeguimientoReporteDTO.Paso("PENDIENTE", "Reporte recibido", r.getFecha()));
+        // Reportes creados antes de que existiera el historial: se agrega su registro como primer paso
+        if (pasos.isEmpty() || !"PENDIENTE".equals(pasos.get(0).estado())) {
+            List<SeguimientoReporteDTO.Paso> conInicio = new java.util.ArrayList<>();
+            conInicio.add(new SeguimientoReporteDTO.Paso("PENDIENTE", "Reporte recibido", r.getFecha()));
+            conInicio.addAll(pasos);
+            pasos = conInicio;
         }
         List<SeguimientoReporteDTO.AlertaEmitida> alertas = alertaService.findByReporteOrigen(id).stream()
                 .map(a -> new SeguimientoReporteDTO.AlertaEmitida(a.getIdAlerta(),
@@ -191,7 +249,11 @@ public class ReporteIncidenteController {
                 .toList();
         String zona = r.getZona() != null ? r.getZona().getNombre() : null;
         String distrito = r.getZona() != null ? r.getZona().getDistrito() : null;
-        return ResponseEntity.ok(new SeguimientoReporteDTO(r.getId(), zona, distrito, r.getFecha(), r.getEstado(), pasos, alertas));
+        String brigada = r.getBrigada() != null ? r.getBrigada().getNombre() : null;
+        SeguimientoReporteDTO.PuntoDerivacion punto = r.getPuntoAyuda() != null
+                ? new SeguimientoReporteDTO.PuntoDerivacion(r.getPuntoAyuda().getNombre(), r.getPuntoAyuda().getDireccion())
+                : null;
+        return ResponseEntity.ok(new SeguimientoReporteDTO(r.getId(), zona, distrito, r.getFecha(), r.getEstado(), pasos, alertas, brigada, punto));
     }
 
     // Nombre legible del estado para el historial

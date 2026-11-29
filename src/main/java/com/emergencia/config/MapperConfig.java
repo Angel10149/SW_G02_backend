@@ -109,7 +109,9 @@ public class MapperConfig {
                 .addMapping(ReporteIncidenteDTO::getTelefonoCiudadano, ReporteIncidente::setTelefonoCiudadano)
                 .addMapping(ReporteIncidenteDTO::getDescripcion, ReporteIncidente::setDescripcion)
                 .addMapping(ReporteIncidenteDTO::getFecha, ReporteIncidente::setFecha)
-                .addMapping(ReporteIncidenteDTO::getEstado, ReporteIncidente::setEstado);
+                .addMapping(ReporteIncidenteDTO::getEstado, ReporteIncidente::setEstado)
+                .addMapping(ReporteIncidenteDTO::getBrigada, ReporteIncidente::setBrigada)
+                .addMapping(ReporteIncidenteDTO::getPuntoAyuda, ReporteIncidente::setPuntoAyuda);
 
         // LECTURA GET - ReporteIncidente
         mapper.createTypeMap(ReporteIncidente.class, ReporteIncidenteDTO.class)
@@ -121,7 +123,9 @@ public class MapperConfig {
                 .addMapping(ReporteIncidente::getTelefonoCiudadano, ReporteIncidenteDTO::setTelefonoCiudadano)
                 .addMapping(ReporteIncidente::getDescripcion, ReporteIncidenteDTO::setDescripcion)
                 .addMapping(ReporteIncidente::getFecha, ReporteIncidenteDTO::setFecha)
-                .addMapping(ReporteIncidente::getEstado, ReporteIncidenteDTO::setEstado);
+                .addMapping(ReporteIncidente::getEstado, ReporteIncidenteDTO::setEstado)
+                .addMapping(ReporteIncidente::getBrigada, ReporteIncidenteDTO::setBrigada)
+                .addMapping(ReporteIncidente::getPuntoAyuda, ReporteIncidenteDTO::setPuntoAyuda);
 
         return mapper;
     }

@@ -1,5 +1,7 @@
 package com.emergencia.dto;
 
+import com.emergencia.model.Brigada;
+import com.emergencia.model.PuntoAyuda;
 import com.emergencia.model.ZonaRiesgo;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotBlank;
@@ -52,4 +54,9 @@ public class ReporteIncidenteDTO {
 
     @Pattern(regexp = "^(PENDIENTE|EN_ATENCION|ATENDIDO|DESCARTADO)?$", message = "El estado debe ser PENDIENTE, EN_ATENCION, ATENDIDO o DESCARTADO")
     private String estado;
+
+    // Solo lectura: se asignan con los endpoints de despacho y de cierre, no al editar
+    private Brigada brigada;
+
+    private PuntoAyuda puntoAyuda;
 }

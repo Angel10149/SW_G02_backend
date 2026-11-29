@@ -46,6 +46,16 @@ public class ReporteIncidente {
     @Column(nullable = false, length = 20)
     private String estado = "PENDIENTE";
 
+    // Brigada que el operador envió a verificar el incidente (opcional)
+    @ManyToOne
+    @JoinColumn(name = "id_brigada", nullable = true, foreignKey = @ForeignKey(name = "FK_REPORTE_BRIGADA"))
+    private Brigada brigada;
+
+    // Albergue o punto de ayuda al que se derivó a los afectados al cerrar el reporte (opcional)
+    @ManyToOne
+    @JoinColumn(name = "id_punto_ayuda", nullable = true, foreignKey = @ForeignKey(name = "FK_REPORTE_PUNTO_AYUDA"))
+    private PuntoAyuda puntoAyuda;
+
     @PrePersist
     public void prePersist() {
         if (this.fecha == null) {
